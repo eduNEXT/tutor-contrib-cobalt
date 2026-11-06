@@ -1,10 +1,5 @@
-import React, { useMemo } from 'react';
-import DefaultFooter from '@edx/frontend-component-footer';
-import {
-  Hyperlink,
-  Icon,
-  IconButton,
-} from '@openedx/paragon';
+import React, { useMemo } from "react";
+import { Hyperlink, Icon, IconButton } from "@openedx/paragon";
 import {
   Facebook,
   BsTwitterX,
@@ -12,11 +7,11 @@ import {
   BsInstagram,
   BsYoutube,
   BsGithub,
-} from '@openedx/paragon/icons';
+} from "@openedx/paragon/icons";
 
-import { getCobaltConfig, sendTrackEvent, useIntl } from '../cobalt-platform';
-import messages from './messages';
-import './CobaltFooter.scss';
+import { getCobaltConfig, sendTrackEvent, useIntl } from "../cobalt-platform";
+import messages from "./messages";
+import "./CobaltFooter.scss";
 
 const ICON_MAP = {
   facebook: Facebook,
@@ -28,91 +23,160 @@ const ICON_MAP = {
 };
 
 const DEFAULT_SOCIAL_LINKS = [
-  { key: 'facebook', url: 'https://www.facebook.com/EdXOnline', label: 'Facebook' },
-  { key: 'twitter', url: 'https://twitter.com/edXOnline', label: 'X (Twitter)' },
-  { key: 'linkedin', url: 'https://www.linkedin.com/school/edx', label: 'LinkedIn' },
-  { key: 'instagram', url: 'https://www.instagram.com/edxonline', label: 'Instagram' },
-  { key: 'youtube', url: 'https://www.youtube.com/edx', label: 'YouTube' },
-  { key: 'github', url: 'https://github.com/openedx', label: 'GitHub' },
+  {
+    key: "facebook",
+    url: "https://www.facebook.com/EdXOnline",
+    label: "Facebook",
+  },
+  {
+    key: "twitter",
+    url: "https://twitter.com/edXOnline",
+    label: "X (Twitter)",
+  },
+  {
+    key: "linkedin",
+    url: "https://www.linkedin.com/school/edx",
+    label: "LinkedIn",
+  },
+  {
+    key: "instagram",
+    url: "https://www.instagram.com/edxonline",
+    label: "Instagram",
+  },
+  { key: "youtube", url: "https://www.youtube.com/edx", label: "YouTube" },
+  { key: "github", url: "https://github.com/openedx", label: "GitHub" },
 ];
 
-const CobaltFooter = () => {
+// The tenant's footer_override (custom HTML), or null when it is not set.
+// Shared with the wrappers, which render this component when it is set even
+// with ENABLE_COBALT_FOOTER off.
+export const getFooterOverride = (cfg) => {
+  const footerOverride = cfg?.footer_override;
+  return typeof footerOverride === "string" && footerOverride.trim()
+    ? footerOverride
+    : null;
+};
+
+// Cobalt footer. Platform-agnostic, with no kill-switch: CobaltFooter wraps it
+// for the legacy MFEs (fallback to the Open edX footer) and the frontend-base
+// app renders it from a slot operation whose condition is ENABLE_COBALT_FOOTER.
+const CobaltFooterContent = () => {
   const { formatMessage } = useIntl();
   const cfg = getCobaltConfig();
 
   // Read all configurable values from MFE_CONFIG.
   // Hooks must run unconditionally, so this is computed before the
-  // footer_override / feature-flag early returns below.
-  const footerConfig = useMemo(() => ({
-    logoSrc: cfg.COBALT_FOOTER_LOGO_SRC || cfg.LOGO_TRADEMARK_URL,
-    logoUrl: cfg.COBALT_FOOTER_LOGO_URL || cfg.LMS_BASE_URL,
-    logoAlt: cfg.COBALT_FOOTER_LOGO_ALT || formatMessage(messages.logoAlt),
-    logoTarget: cfg.COBALT_FOOTER_LOGO_TARGET || '_self',
+  // footer_override early return below.
+  const footerConfig = useMemo(
+    () => ({
+      logoSrc: cfg.COBALT_FOOTER_LOGO_SRC || cfg.LOGO_TRADEMARK_URL,
+      logoUrl: cfg.COBALT_FOOTER_LOGO_URL || cfg.LMS_BASE_URL,
+      logoAlt: cfg.COBALT_FOOTER_LOGO_ALT || formatMessage(messages.logoAlt),
+      logoTarget: cfg.COBALT_FOOTER_LOGO_TARGET || "_self",
 
-    description: cfg.COBALT_FOOTER_DESCRIPTION || formatMessage(messages.tagline),
+      description:
+        cfg.COBALT_FOOTER_DESCRIPTION || formatMessage(messages.tagline),
 
-    // Navigation links: array of { title, links: [{ txt, url, target }] }
-    navColumns: cfg.COBALT_FOOTER_NAV_COLUMNS || [
-      {
-        title: formatMessage(messages.aboutTitle),
-        links: [
-          { txt: formatMessage(messages.aboutUs), url: `${cfg.LMS_BASE_URL}/about` },
-          { txt: formatMessage(messages.blog), url: `${cfg.LMS_BASE_URL}/blog` },
-          { txt: formatMessage(messages.careers), url: `${cfg.LMS_BASE_URL}/careers` },
-          { txt: formatMessage(messages.news), url: `${cfg.LMS_BASE_URL}/news` },
-        ],
-      },
-      {
-        title: formatMessage(messages.legalTitle),
-        links: [
-          { txt: formatMessage(messages.termsOfService), url: `${cfg.LMS_BASE_URL}/tos` },
-          { txt: formatMessage(messages.privacyPolicy), url: `${cfg.LMS_BASE_URL}/privacy` },
-          { txt: formatMessage(messages.accessibility), url: `${cfg.LMS_BASE_URL}/accessibility` },
-        ],
-      },
-      {
-        title: formatMessage(messages.connectTitle),
-        links: [
-          { txt: formatMessage(messages.contact), url: `${cfg.LMS_BASE_URL}/contact` },
-          { txt: formatMessage(messages.help), url: `${cfg.LMS_BASE_URL}/support` },
-        ],
-      },
-    ],
+      // Navigation links: array of { title, links: [{ txt, url, target }] }
+      navColumns: cfg.COBALT_FOOTER_NAV_COLUMNS || [
+        {
+          title: formatMessage(messages.aboutTitle),
+          links: [
+            {
+              txt: formatMessage(messages.aboutUs),
+              url: `${cfg.LMS_BASE_URL}/about`,
+            },
+            {
+              txt: formatMessage(messages.blog),
+              url: `${cfg.LMS_BASE_URL}/blog`,
+            },
+            {
+              txt: formatMessage(messages.careers),
+              url: `${cfg.LMS_BASE_URL}/careers`,
+            },
+            {
+              txt: formatMessage(messages.news),
+              url: `${cfg.LMS_BASE_URL}/news`,
+            },
+          ],
+        },
+        {
+          title: formatMessage(messages.legalTitle),
+          links: [
+            {
+              txt: formatMessage(messages.termsOfService),
+              url: `${cfg.LMS_BASE_URL}/tos`,
+            },
+            {
+              txt: formatMessage(messages.privacyPolicy),
+              url: `${cfg.LMS_BASE_URL}/privacy`,
+            },
+            {
+              txt: formatMessage(messages.accessibility),
+              url: `${cfg.LMS_BASE_URL}/accessibility`,
+            },
+          ],
+        },
+        {
+          title: formatMessage(messages.connectTitle),
+          links: [
+            {
+              txt: formatMessage(messages.contact),
+              url: `${cfg.LMS_BASE_URL}/contact`,
+            },
+            {
+              txt: formatMessage(messages.help),
+              url: `${cfg.LMS_BASE_URL}/support`,
+            },
+          ],
+        },
+      ],
 
-    // Social links: array of { key, url, label }
-    socialLinks: cfg.COBALT_FOOTER_SOCIAL_LINKS || DEFAULT_SOCIAL_LINKS,
+      // Social links: array of { key, url, label }
+      socialLinks: cfg.COBALT_FOOTER_SOCIAL_LINKS || DEFAULT_SOCIAL_LINKS,
 
-    // Extra links row (like the legacy footer_extralinks)
-    extraLinks: cfg.COBALT_FOOTER_EXTRA_LINKS || [],
+      // Extra links row (like the legacy footer_extralinks)
+      extraLinks: cfg.COBALT_FOOTER_EXTRA_LINKS || [],
 
-    // Copyright text
-    copyright: cfg.COBALT_FOOTER_COPYRIGHT || null,
+      // Copyright text
+      copyright: cfg.COBALT_FOOTER_COPYRIGHT || null,
 
-    // "Powered by" logos
-    openedxLogoSrc: cfg.COBALT_FOOTER_OPENEDX_LOGO_SRC || 'https://logos.openedx.org/edx-openedx-logo-tag.png',
-    openedxLogoUrl: cfg.COBALT_FOOTER_OPENEDX_LOGO_URL || 'https://open.edx.org/',
-    openedxLogoAlt: cfg.COBALT_FOOTER_OPENEDX_LOGO_ALT || formatMessage(messages.poweredByOpenEdx),
+      // "Powered by" logos
+      openedxLogoSrc:
+        cfg.COBALT_FOOTER_OPENEDX_LOGO_SRC ||
+        "https://logos.openedx.org/edx-openedx-logo-tag.png",
+      openedxLogoUrl:
+        cfg.COBALT_FOOTER_OPENEDX_LOGO_URL || "https://open.edx.org/",
+      openedxLogoAlt:
+        cfg.COBALT_FOOTER_OPENEDX_LOGO_ALT ||
+        formatMessage(messages.poweredByOpenEdx),
 
-    edunextLogoSrc: cfg.COBALT_FOOTER_EDUNEXT_LOGO_SRC || 'https://d1uwn6yupg8lfo.cloudfront.net/edxsites/bragi-images/logo-small21.png',
-    edunextLogoUrl: cfg.COBALT_FOOTER_EDUNEXT_LOGO_URL || 'https://www.edunext.co',
-    edunextLogoAlt: cfg.COBALT_FOOTER_EDUNEXT_LOGO_ALT || 'eduNEXT',
-  }), [cfg, formatMessage]);
+      edunextLogoSrc:
+        cfg.COBALT_FOOTER_EDUNEXT_LOGO_SRC ||
+        "https://d1uwn6yupg8lfo.cloudfront.net/edxsites/bragi-images/logo-small21.png",
+      edunextLogoUrl:
+        cfg.COBALT_FOOTER_EDUNEXT_LOGO_URL || "https://www.edunext.co",
+      edunextLogoAlt: cfg.COBALT_FOOTER_EDUNEXT_LOGO_ALT || "eduNEXT",
+    }),
+    [cfg, formatMessage],
+  );
 
   // footer_override mirrors bragi's footer.html: when it is a non-empty string
-  // it replaces the whole footer, regardless of ENABLE_COBALT_FOOTER.
+  // it replaces the whole footer, regardless of ENABLE_COBALT_FOOTER (the
+  // wrappers render this component when it is set; see getFooterOverride).
   // It is the tenant's custom HTML (Control Center -> Look & Feel -> Footer), so
   // it is customer-editable. It is rendered as is, like `| n` in bragi, and
   // deliberately not sanitized so iframe embeds keep working.
   // Placed after all hooks so the rules of hooks are respected.
-  const footerOverride = cfg?.footer_override;
-  if (typeof footerOverride === 'string' && footerOverride.trim()) {
+  const footerOverride = getFooterOverride(cfg);
+  if (footerOverride) {
     // Preserve link tracking for anchors inside the injected HTML.
     const handleOverrideClick = (event) => {
-      const anchor = event.target.closest?.('a[href]');
+      const anchor = event.target.closest?.("a[href]");
       if (anchor) {
-        sendTrackEvent('edx.bi.footer.link', {
-          category: 'outbound_link',
-          label: anchor.getAttribute('href'),
+        sendTrackEvent("edx.bi.footer.link", {
+          category: "outbound_link",
+          label: anchor.getAttribute("href"),
         });
       }
     };
@@ -128,17 +192,10 @@ const CobaltFooter = () => {
     );
   }
 
-  // Runtime kill-switch: when ENABLE_COBALT_FOOTER is falsy, fall back to
-  // the default Open edX footer. Placed after all hooks so the rules of
-  // hooks are respected.
-  if (!cfg?.ENABLE_COBALT_FOOTER) {
-    return <DefaultFooter />;
-  }
-
   const handleLinkClick = (event) => {
-    sendTrackEvent('edx.bi.footer.link', {
-      category: 'outbound_link',
-      label: event.currentTarget.getAttribute('href'),
+    sendTrackEvent("edx.bi.footer.link", {
+      category: "outbound_link",
+      label: event.currentTarget.getAttribute("href"),
     });
   };
 
@@ -164,19 +221,21 @@ const CobaltFooter = () => {
               />
             </a>
             {footerConfig.description && (
-              <p className="footer-tagline">
-                {footerConfig.description}
-              </p>
+              <p className="footer-tagline">{footerConfig.description}</p>
             )}
 
             <div className="footer-nav-column" key="FollowUs">
-              <h3 className="footer-nav-title">{formatMessage(messages.followUs)}</h3>
+              <h3 className="footer-nav-title">
+                {formatMessage(messages.followUs)}
+              </h3>
               <nav aria-label={formatMessage(messages.followUs)}>
                 <ul className="footer-nav-list">
                   <div className="footer-social">
                     {footerConfig.socialLinks.map(({ key, url, label }) => {
                       const iconSrc = ICON_MAP[key];
-                      if (!iconSrc) { return null; }
+                      if (!iconSrc) {
+                        return null;
+                      }
                       return (
                         <IconButton
                           key={key}
@@ -185,7 +244,7 @@ const CobaltFooter = () => {
                           alt={label}
                           onClick={(e) => {
                             handleLinkClick(e);
-                            window.open(url, '_blank', 'noopener,noreferrer');
+                            window.open(url, "_blank", "noopener,noreferrer");
                           }}
                           variant="light"
                           className="footer-social-btn"
@@ -209,7 +268,7 @@ const CobaltFooter = () => {
                       <li key={link.url}>
                         <Hyperlink
                           destination={link.url}
-                          target={link.target || '_self'}
+                          target={link.target || "_self"}
                           onClick={handleLinkClick}
                           className="footer-link"
                         >
@@ -232,7 +291,9 @@ const CobaltFooter = () => {
           {/* Powered-by logos */}
           {(footerConfig.openedxLogoSrc || footerConfig.edunextLogoSrc) && (
             <div className="footer-powered-by">
-              <span className="footer-copyright">{formatMessage(messages.poweredBy)}</span>
+              <span className="footer-copyright">
+                {formatMessage(messages.poweredBy)}
+              </span>
               {footerConfig.openedxLogoSrc && (
                 <a
                   href={footerConfig.openedxLogoUrl}
@@ -241,7 +302,10 @@ const CobaltFooter = () => {
                   className="footer-powered-logo"
                   onClick={handleLinkClick}
                 >
-                  <img src={footerConfig.openedxLogoSrc} alt={footerConfig.openedxLogoAlt} />
+                  <img
+                    src={footerConfig.openedxLogoSrc}
+                    alt={footerConfig.openedxLogoAlt}
+                  />
                 </a>
               )}
               {footerConfig.edunextLogoSrc && (
@@ -252,14 +316,18 @@ const CobaltFooter = () => {
                   className="footer-powered-logo"
                   onClick={handleLinkClick}
                 >
-                  <img src={footerConfig.edunextLogoSrc} alt={footerConfig.edunextLogoAlt} />
+                  <img
+                    src={footerConfig.edunextLogoSrc}
+                    alt={footerConfig.edunextLogoAlt}
+                  />
                 </a>
               )}
             </div>
           )}
 
           <p className="footer-copyright">
-            {footerConfig.copyright || formatMessage(messages.copyright, { year: currentYear })}
+            {footerConfig.copyright ||
+              formatMessage(messages.copyright, { year: currentYear })}
           </p>
         </div>
 
@@ -271,7 +339,7 @@ const CobaltFooter = () => {
                 <Hyperlink
                   key={link.url}
                   destination={link.url}
-                  target={link.target || '_self'}
+                  target={link.target || "_self"}
                   onClick={handleLinkClick}
                   className="footer-link"
                 >
@@ -286,4 +354,4 @@ const CobaltFooter = () => {
   );
 };
 
-export default CobaltFooter;
+export default CobaltFooterContent;
