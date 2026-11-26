@@ -166,6 +166,10 @@ for mfe in COBALT_FOOTER_MFES:
 # Enable the footer by default. Tenants can set
 # MFE_CONFIG["ENABLE_COBALT_FOOTER"] = False (via settings or eox-tenant) to
 # fall back to the default Open edX footer without rebuilding.
+#
+# A non-empty footer_override (custom HTML, saved from the Control Center)
+# replaces the whole footer regardless of this flag, in the MFEs and in the
+# legacy footer, like bragi's footer.html. See the README ("Custom HTML footer").
 hooks.Filters.ENV_PATCHES.add_items(
     [
         (
@@ -190,13 +194,17 @@ hooks.Filters.ENV_PATCHES.add_items(
 # stay consistent from a single config source — without compiling React into
 # Django.
 #
+# The exception is footer_override, which is read from the theming options like
+# bragi's footer.html (not from MFE_CONFIG) and, when set, replaces the footer.
+#
 # Delegation, not replacement: comprehensive themes (e.g. bragi) ship their own
 # lms/templates/footer.html, which wins over core in the template lookup. So at
 # image build time, every footer.html in the image — core and every theme — is
 # renamed to footer-original.html in place, and ours takes its name. When
-# ENABLE_COBALT_FOOTER is off, ours includes footer-original.html, which the
-# theme lookup resolves exactly like footer.html would have been resolved
-# without this plugin: the active theme's own footer, its parent's, or core's.
+# ENABLE_COBALT_FOOTER is off (and no footer_override is set), ours includes
+# footer-original.html, which the theme lookup resolves exactly like
+# footer.html would have been resolved without this plugin: the active theme's
+# own footer, its parent's, or core's.
 #
 # Runs in "openedx-dockerfile", i.e. after the themes are copied into the image
 # (COPY ./themes/) and after collectstatic: templates need no asset rebuild.

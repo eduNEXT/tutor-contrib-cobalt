@@ -73,9 +73,22 @@ mfe_config = configuration_helpers.get_value(
     'MFE_CONFIG', getattr(settings, 'MFE_CONFIG', {}),
 ) or {}
 
-# Same default as the React footer: off unless explicitly enabled. When off,
-# delegate to the footer this one replaced (see the else branch at the end).
+# Same default as the React footer: off unless explicitly enabled. When off and
+# there is no footer_override, delegate to the footer this one replaced (see the
+# else branch at the end).
 enabled = bool(mfe_config.get('ENABLE_COBALT_FOOTER', False))
+
+# footer_override mirrors bragi's footer.html: a non-empty string replaces the
+# whole footer, regardless of ENABLE_COBALT_FOOTER. `theming` is only in the
+# template context when the page is rendered through the theming machinery, so
+# it is looked up with context.get() instead of being referenced directly.
+theming_ctx = context.get('theming')
+footer_override = (
+    theming_ctx.options('footer', 'footer_override', default=False)
+    if theming_ctx is not None and hasattr(theming_ctx, 'options')
+    else False
+)
+has_override = isinstance(footer_override, str) and bool(footer_override.strip())
 
 lms_base_url = mfe_config.get('LMS_BASE_URL') or getattr(settings, 'LMS_ROOT_URL', '')
 
@@ -189,7 +202,12 @@ else:
 </a>
 </%def>
 
-% if enabled:
+% if has_override:
+## Tenant's custom footer HTML, rendered as is like bragi's footer.html
+## (`| n` skips the page's `h` filter). It is customer-editable and is not
+## sanitized, so iframe embeds keep working.
+${footer_override | n}
+% elif enabled:
 <div class="cobalt-footer-wrapper">
   % if theme_variant_url:
   ## Tenant design tokens (varsify): the same file the MFEs load, so legacy and
