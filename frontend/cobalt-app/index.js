@@ -10,7 +10,9 @@ import {
 import { COBALT_APP_ID, getCobaltConfig } from "../cobalt-platform";
 import CobaltHeaderBase from "../cobalt-header/CobaltHeaderBase";
 import CobaltDesktopHeaderContent from "../cobalt-header/CobaltDesktopHeaderContent";
-import CobaltFooterContent from "../cobalt-footer/CobaltFooterContent";
+import CobaltFooterContent, {
+  getFooterOverride,
+} from "../cobalt-footer/CobaltFooterContent";
 
 // Cobalt app for the frontend-base site (Verawood+). The build copies the
 // components here with cobalt-platform/frontend-base.js as the platform layer
@@ -113,8 +115,12 @@ export const cobaltApp = {
       relatedId: "org.openedx.frontend.widget.footer.desktopLayout.v1",
       op: WidgetOperationTypes.REPLACE,
       component: CobaltFooterContent,
+      // A footer_override replaces the footer even with the flag off, as in
+      // the MFEs and legacy pages; CobaltFooterContent renders it.
       condition: {
-        callback: () => isEnabled("ENABLE_COBALT_FOOTER"),
+        callback: () =>
+          isEnabled("ENABLE_COBALT_FOOTER") ||
+          !!getFooterOverride(getCobaltConfig()),
       },
     },
   ],

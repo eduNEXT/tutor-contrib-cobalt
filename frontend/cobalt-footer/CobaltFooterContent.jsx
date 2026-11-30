@@ -59,7 +59,8 @@ export const getFooterOverride = (cfg) => {
 
 // Cobalt footer. Platform-agnostic, with no kill-switch: CobaltFooter wraps it
 // for the legacy MFEs (fallback to the Open edX footer) and the frontend-base
-// app renders it from a slot operation whose condition is ENABLE_COBALT_FOOTER.
+// app renders it from a slot operation whose condition is ENABLE_COBALT_FOOTER
+// or a footer_override.
 const CobaltFooterContent = () => {
   const { formatMessage } = useIntl();
   const cfg = getCobaltConfig();

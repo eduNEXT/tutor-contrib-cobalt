@@ -220,14 +220,14 @@ Custom HTML footer
 ``footer_override`` lets a tenant replace the whole footer with its own HTML.
 It is the same key that bragi's ``footer.html`` uses on legacy pages, and the one
 customers already configure in the Control Center (Look & Feel → Footer,
-"custom HTML"), so MFEs and legacy pages share one mechanism. The behavior is
-the same in the MFEs and in the legacy footer:
+"custom HTML"), so MFEs, the frontend-base site and legacy pages share one
+mechanism. The behavior is the same in all of them:
 
 - If ``footer_override`` is a non-empty string, it replaces the whole footer,
   as in bragi, regardless of ``ENABLE_COBALT_FOOTER``.
 - Otherwise nothing changes: the Cobalt footer when ``ENABLE_COBALT_FOOTER`` is
-  ``true``, and the default Open edX footer (MFEs) or ``footer-original.html``
-  (legacy) when it is off. The ``ENABLE_COBALT_FOOTER`` kill switch keeps its
+  ``true``, and the default Open edX footer (MFEs), the shell's footer
+  (frontend-base site) or ``footer-original.html`` (legacy) when it is off. The ``ENABLE_COBALT_FOOTER`` kill switch keeps its
   meaning.
 
 Where to set it:
@@ -237,6 +237,9 @@ Where to set it:
   tenant configuration). The Control Center value (``custom_override_html``)
   reaches ``MFE_CONFIG`` through the xman mfe profile mapping; until that
   mapping exists, set ``MFE_CONFIG.footer_override`` by hand.
+- **frontend-base site**: the same ``MFE_CONFIG.footer_override``, which
+  ``/api/frontend_site_config/v1/`` passes to the apps like the other
+  ``COBALT_*`` keys. The differences below for the MFEs apply to the site too.
 - **Legacy pages** read the tenant's root ``footer_override`` key through the
   theming options, the same way bragi does.
 
@@ -581,7 +584,8 @@ Behavior:
 - **Flag off**: each operation has a ``condition.callback`` on its flag, read on
   every render. frontend-base drops an operation whose condition is not met
   before applying any, so the shell's own header or footer renders. Nothing from
-  Open edX is imported as a fallback.
+  Open edX is imported as a fallback. A ``footer_override`` still replaces the
+  footer with the flag off (see `Custom HTML footer`_).
 - **Course pages**: on the routes of apps that opt into the shell's course bar
   (the instructor dashboard), the Cobalt header shows the course instead of
   the main menu, like the learning MFE and the legacy course pages, so every
