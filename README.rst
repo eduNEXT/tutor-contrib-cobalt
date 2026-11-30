@@ -518,8 +518,9 @@ header is on and configured in one place. To get the same links everywhere:
    (``/api/mfe_config/v1``) that feeds the MFEs. A value set only in an MFE's
    build-time environment is not seen by the legacy pages.
 
-Expected differences: the ``learning`` MFE and legacy course pages show the
-course lockup instead of the main menu, and MFEs outside the list above
+Expected differences: course pages (the ``learning`` MFE, legacy course pages
+and the instructor dashboard on the frontend-base site) show the course lockup
+instead of the main menu, and MFEs outside the list above
 (``authoring``, the mobile header) keep the default Open edX header.
 
 Colors come from Paragon design tokens (``--pgn-color-*``), varsify per tenant,
@@ -581,6 +582,12 @@ Behavior:
   every render. frontend-base drops an operation whose condition is not met
   before applying any, so the shell's own header or footer renders. Nothing from
   Open edX is imported as a fallback.
+- **Course pages**: on the routes of apps that opt into the shell's course bar
+  (the instructor dashboard), the Cobalt header shows the course instead of
+  the main menu, like the learning MFE and the legacy course pages, so every
+  course tab has the same header. The course comes from the shell's
+  ``header.primaryLinks.v1`` slot, where the course app adds it. This is a
+  second REPLACE of the same shell widget, with the opposite condition.
 - **Mobile** (below 768px, the shell's breakpoint): the Cobalt header hides
   itself and the shell's mobile header shows, as in the MFEs, where Cobalt only
   fills ``header_desktop.v1``.
