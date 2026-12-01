@@ -1,11 +1,11 @@
 """
-tutor-modern-theming: eduNEXT modern theming plugin for Open edX.
+tutor-contrib-cobalt: eduNEXT Cobalt theme plugin for Open edX.
 
 The plugin delivers the Cobalt theme: MFE footer, desktop header and catalog
 home banner (plugin slots), plus a legacy (Mako) footer. Everything the theme
-reads from MFE_CONFIG is namespaced with COBALT (ENABLE_COBALT_*,
+reads from MFE_CONFIG is namespaced with COBALT (COBALT_ENABLE_*,
 COBALT_FOOTER_*, COBALT_HEADER_*, COBALT_HOME_BANNER_*); the plugin's own Tutor
-settings keep the plugin name (MODERN_THEMING_*).
+settings use the same prefix (COBALT_*).
 
 Compatible with Tutor 21 (Ulmo) and Tutor 22 (Verawood): only stable
 plugin APIs are used here.
@@ -29,7 +29,7 @@ from .__about__ import __version__
 
 hooks.Filters.CONFIG_DEFAULTS.add_items(
     [
-        ("TUTOR_MODERN_THEMING_VERSION", __version__),
+        ("COBALT_VERSION", __version__),
     ]
 )
 
@@ -38,14 +38,14 @@ hooks.Filters.CONFIG_DEFAULTS.add_items(
 ########################################
 
 hooks.Filters.ENV_TEMPLATE_ROOTS.add_items(
-    [str(importlib_resources.files("tutor_modern_theming") / "templates")]
+    [str(importlib_resources.files("tutorcobalt") / "templates")]
 )
 
-# Rendered to $(tutor config printroot)/env/plugins/tutor-modern-theming/<target>
+# Rendered to $(tutor config printroot)/env/plugins/cobalt/<target>
 hooks.Filters.ENV_TEMPLATE_TARGETS.add_items(
     [
-        ("tutor-modern-theming/build", "plugins"),
-        ("tutor-modern-theming/apps", "plugins"),
+        ("tutor-contrib-cobalt/build", "plugins"),
+        ("tutor-contrib-cobalt/apps", "plugins"),
     ],
 )
 
@@ -53,11 +53,11 @@ hooks.Filters.ENV_TEMPLATE_TARGETS.add_items(
 # PATCH LOADING
 ########################################
 
-# Each file in tutor_modern_theming/patches/ is applied as a Tutor patch
+# Each file in tutorcobalt/patches/ is applied as a Tutor patch
 # named after the file. The directory is intentionally empty in this base
 # skeleton; theming patches are added in the follow-up.
 for path in glob(
-    str(importlib_resources.files("tutor_modern_theming") / "patches" / "*")
+    str(importlib_resources.files("tutorcobalt") / "patches" / "*")
 ):
     if os.path.basename(path) in (".gitkeep", ".gitignore"):
         continue
@@ -84,10 +84,10 @@ for path in glob(
 # code, so by default it is the exact commit pip installed from git, read from
 # the package's direct_url.json (PEP 610). Installs without a commit (release
 # or editable installs) fall back to "master". Operators can still override it
-# with MODERN_THEMING_GIT_REF.
+# with COBALT_GIT_REF.
 def _installed_git_ref() -> str:
     try:
-        raw = metadata.distribution("tutor-modern-theming").read_text("direct_url.json")
+        raw = metadata.distribution("tutor-contrib-cobalt").read_text("direct_url.json")
         commit = (json.loads(raw or "{}").get("vcs_info") or {}).get("commit_id")
     except (metadata.PackageNotFoundError, ValueError):
         commit = None
@@ -96,11 +96,11 @@ def _installed_git_ref() -> str:
 
 hooks.Filters.CONFIG_DEFAULTS.add_items(
     [
-        ("MODERN_THEMING_GIT_REF", _installed_git_ref()),
+        ("COBALT_GIT_REF", _installed_git_ref()),
     ]
 )
 
-MODERN_THEMING_REPO = "https://github.com/eduNEXT/tutor-modern-theming.git"
+COBALT_REPO = "https://github.com/eduNEXT/tutor-contrib-cobalt.git"
 
 
 def _platform_copy(tmp_dir: str) -> str:
@@ -160,11 +160,11 @@ for mfe in COBALT_FOOTER_MFES:
         (
             f"mfe-dockerfile-pre-npm-build-{mfe}",
             "ADD --keep-git-dir=true "
-            + MODERN_THEMING_REPO
-            + "#{{ MODERN_THEMING_GIT_REF }} /tmp/tutor-modern-theming\n"
-            + "RUN cp -r /tmp/tutor-modern-theming/frontend/cobalt-footer "
+            + COBALT_REPO
+            + "#{{ COBALT_GIT_REF }} /tmp/tutor-contrib-cobalt\n"
+            + "RUN cp -r /tmp/tutor-contrib-cobalt/frontend/cobalt-footer "
             + "src/cobalt-footer\n"
-            + _platform_copy("/tmp/tutor-modern-theming"),
+            + _platform_copy("/tmp/tutor-contrib-cobalt"),
         )
     )
     # 2. Definition: bring CobaltFooter into env.config.jsx scope for this MFE.
@@ -180,7 +180,7 @@ for mfe in COBALT_FOOTER_MFES:
     PLUGIN_SLOTS.add_item((mfe, FOOTER_SLOT_ID, FOOTER_SLOT_CONFIG))
 
 # Enable the footer by default. Tenants can set
-# MFE_CONFIG["ENABLE_COBALT_FOOTER"] = False (via settings or eox-tenant) to
+# MFE_CONFIG["COBALT_ENABLE_FOOTER"] = False (via settings or eox-tenant) to
 # fall back to the default Open edX footer without rebuilding.
 #
 # A non-empty footer_override (custom HTML, saved from the Control Center)
@@ -190,11 +190,11 @@ hooks.Filters.ENV_PATCHES.add_items(
     [
         (
             "openedx-lms-development-settings",
-            'MFE_CONFIG["ENABLE_COBALT_FOOTER"] = True',
+            'MFE_CONFIG["COBALT_ENABLE_FOOTER"] = True',
         ),
         (
             "openedx-lms-production-settings",
-            'MFE_CONFIG["ENABLE_COBALT_FOOTER"] = True',
+            'MFE_CONFIG["COBALT_ENABLE_FOOTER"] = True',
         ),
     ]
 )
@@ -217,7 +217,7 @@ hooks.Filters.ENV_PATCHES.add_items(
 # lms/templates/footer.html, which wins over core in the template lookup. So at
 # image build time, every footer.html in the image — core and every theme — is
 # renamed to footer-original.html in place, and ours takes its name. When
-# ENABLE_COBALT_FOOTER is off (and no footer_override is set), ours includes
+# COBALT_ENABLE_FOOTER is off (and no footer_override is set), ours includes
 # footer-original.html, which the theme lookup resolves exactly like
 # footer.html would have been resolved without this plugin: the active theme's
 # own footer, its parent's, or core's.
@@ -228,13 +228,13 @@ hooks.Filters.ENV_PATCHES.add_item(
     (
         "openedx-dockerfile",
         "ADD --keep-git-dir=true "
-        + MODERN_THEMING_REPO
-        + "#{{ MODERN_THEMING_GIT_REF }} /tmp/tutor-modern-theming-legacy\n"
+        + COBALT_REPO
+        + "#{{ COBALT_GIT_REF }} /tmp/tutor-contrib-cobalt-legacy\n"
         + "RUN for f in /openedx/edx-platform/lms/templates/footer.html "
         + "$(find /openedx/themes -path '*/lms/templates/footer.html' 2>/dev/null); do \\\n"
         + "      d=$(dirname \"$f\"); \\\n"
         + "      [ -e \"$d/footer-original.html\" ] || mv \"$f\" \"$d/footer-original.html\"; \\\n"
-        + "      cp /tmp/tutor-modern-theming-legacy/legacy/footer.html \"$f\"; \\\n"
+        + "      cp /tmp/tutor-contrib-cobalt-legacy/legacy/footer.html \"$f\"; \\\n"
         + "    done",
     )
 )
@@ -274,9 +274,9 @@ hooks.Filters.ENV_PATCHES.add_item(
     (
         f"mfe-dockerfile-pre-npm-build-{BANNER_MFE}",
         "ADD --keep-git-dir=true "
-        + MODERN_THEMING_REPO
-        + "#{{ MODERN_THEMING_GIT_REF }} /tmp/tutor-modern-theming-banner\n"
-        + "RUN cp -r /tmp/tutor-modern-theming-banner/frontend/cobalt-home-banner "
+        + COBALT_REPO
+        + "#{{ COBALT_GIT_REF }} /tmp/tutor-contrib-cobalt-banner\n"
+        + "RUN cp -r /tmp/tutor-contrib-cobalt-banner/frontend/cobalt-home-banner "
         + "src/cobalt-home-banner",
     )
 )
@@ -291,7 +291,7 @@ hooks.Filters.ENV_PATCHES.add_item(
 PLUGIN_SLOTS.add_item((BANNER_MFE, BANNER_SLOT_ID, BANNER_SLOT_CONFIG))
 
 # Enable the custom banner by default. Tenants can set
-# MFE_CONFIG["ENABLE_COBALT_HOME_BANNER"] = False to fall back to the default
+# MFE_CONFIG["COBALT_ENABLE_HOME_BANNER"] = False to fall back to the default
 # catalog banner without rebuilding. The banner content itself (background
 # image, title, subtitle) is set per-tenant through these MFE_CONFIG keys:
 #   COBALT_HOME_BANNER_BACKGROUND_IMAGE, COBALT_HOME_BANNER_BACKGROUND_COLOR,
@@ -300,11 +300,11 @@ hooks.Filters.ENV_PATCHES.add_items(
     [
         (
             "openedx-lms-development-settings",
-            'MFE_CONFIG["ENABLE_COBALT_HOME_BANNER"] = True',
+            'MFE_CONFIG["COBALT_ENABLE_HOME_BANNER"] = True',
         ),
         (
             "openedx-lms-production-settings",
-            'MFE_CONFIG["ENABLE_COBALT_HOME_BANNER"] = True',
+            'MFE_CONFIG["COBALT_ENABLE_HOME_BANNER"] = True',
         ),
     ]
 )
@@ -346,7 +346,7 @@ HEADER_DESKTOP_SLOT_ID = "org.openedx.frontend.layout.header_desktop.v1"
 # Wrap, not Hide + Insert: the host MFE passes the header props (logo, menus,
 # user) only to the slot's default content, so a wrapper gets that element
 # with its props. CobaltDesktopHeader renders it as is when
-# ENABLE_COBALT_HEADER is off; an inserted widget would get no props and the
+# COBALT_ENABLE_HEADER is off; an inserted widget would get no props and the
 # Open edX header would render empty.
 HEADER_DESKTOP_SLOT_CONFIG = """
 {
@@ -363,11 +363,11 @@ for mfe in COBALT_HEADER_MFES:
         (
             f"mfe-dockerfile-pre-npm-build-{mfe}",
             "ADD --keep-git-dir=true "
-            + MODERN_THEMING_REPO
-            + "#{{ MODERN_THEMING_GIT_REF }} /tmp/tutor-modern-theming-header\n"
-            + "RUN cp -r /tmp/tutor-modern-theming-header/frontend/cobalt-header "
+            + COBALT_REPO
+            + "#{{ COBALT_GIT_REF }} /tmp/tutor-contrib-cobalt-header\n"
+            + "RUN cp -r /tmp/tutor-contrib-cobalt-header/frontend/cobalt-header "
             + "src/cobalt-header\n"
-            + _platform_copy("/tmp/tutor-modern-theming-header"),
+            + _platform_copy("/tmp/tutor-contrib-cobalt-header"),
         )
     )
     # 2. Definition: bring CobaltDesktopHeader into env.config.jsx scope.
@@ -407,11 +407,11 @@ hooks.Filters.ENV_PATCHES.add_items(
         (
             f"mfe-dockerfile-pre-npm-build-{HEADER_LEARNING_MFE}",
             "ADD --keep-git-dir=true "
-            + MODERN_THEMING_REPO
-            + "#{{ MODERN_THEMING_GIT_REF }} /tmp/tutor-modern-theming-header\n"
-            + "RUN cp -r /tmp/tutor-modern-theming-header/frontend/cobalt-header "
+            + COBALT_REPO
+            + "#{{ COBALT_GIT_REF }} /tmp/tutor-contrib-cobalt-header\n"
+            + "RUN cp -r /tmp/tutor-contrib-cobalt-header/frontend/cobalt-header "
             + "src/cobalt-header\n"
-            + _platform_copy("/tmp/tutor-modern-theming-header"),
+            + _platform_copy("/tmp/tutor-contrib-cobalt-header"),
         ),
         (
             f"mfe-env-config-runtime-definitions-{HEADER_LEARNING_MFE}",
@@ -425,17 +425,17 @@ PLUGIN_SLOTS.add_item(
 )
 
 # Enable the header by default. Tenants can set
-# MFE_CONFIG["ENABLE_COBALT_HEADER"] = False to fall back to the default
+# MFE_CONFIG["COBALT_ENABLE_HEADER"] = False to fall back to the default
 # Open edX desktop header without rebuilding.
 hooks.Filters.ENV_PATCHES.add_items(
     [
         (
             "openedx-lms-development-settings",
-            'MFE_CONFIG["ENABLE_COBALT_HEADER"] = True',
+            'MFE_CONFIG["COBALT_ENABLE_HEADER"] = True',
         ),
         (
             "openedx-lms-production-settings",
-            'MFE_CONFIG["ENABLE_COBALT_HEADER"] = True',
+            'MFE_CONFIG["COBALT_ENABLE_HEADER"] = True',
         ),
     ]
 )
@@ -451,7 +451,7 @@ hooks.Filters.ENV_PATCHES.add_items(
 #
 # Delegation, not replacement: every header/header.html in the image (core and
 # every theme) is renamed to header/header-original.html in place, and ours
-# takes its name. When ENABLE_COBALT_HEADER is off, ours includes
+# takes its name. When COBALT_ENABLE_HEADER is off, ours includes
 # header/header-original.html, resolved through the theme lookup exactly like
 # header/header.html would have been without this plugin.
 #
@@ -461,13 +461,13 @@ hooks.Filters.ENV_PATCHES.add_item(
     (
         "openedx-dockerfile",
         "ADD --keep-git-dir=true "
-        + MODERN_THEMING_REPO
-        + "#{{ MODERN_THEMING_GIT_REF }} /tmp/tutor-modern-theming-legacy-header\n"
+        + COBALT_REPO
+        + "#{{ COBALT_GIT_REF }} /tmp/tutor-contrib-cobalt-legacy-header\n"
         + "RUN for f in /openedx/edx-platform/lms/templates/header/header.html "
         + "$(find /openedx/themes -path '*/lms/templates/header/header.html' 2>/dev/null); do \\\n"
         + "      d=$(dirname \"$f\"); \\\n"
         + "      [ -e \"$d/header-original.html\" ] || mv \"$f\" \"$d/header-original.html\"; \\\n"
-        + "      cp /tmp/tutor-modern-theming-legacy-header/legacy/header/header.html \"$f\"; \\\n"
+        + "      cp /tmp/tutor-contrib-cobalt-legacy-header/legacy/header/header.html \"$f\"; \\\n"
         + "    done",
     )
 )
@@ -495,9 +495,9 @@ hooks.Filters.ENV_PATCHES.add_items(
         (
             "mfe-dockerfile-pre-npm-build-site",
             "ADD --keep-git-dir=true "
-            + MODERN_THEMING_REPO
-            + "#{{ MODERN_THEMING_GIT_REF }} /tmp/tutor-modern-theming-site\n"
-            + "RUN sh /tmp/tutor-modern-theming-site/frontend/install-site.sh "
+            + COBALT_REPO
+            + "#{{ COBALT_GIT_REF }} /tmp/tutor-contrib-cobalt-site\n"
+            + "RUN sh /tmp/tutor-contrib-cobalt-site/frontend/install-site.sh "
             + "src/cobalt",
         ),
         # 2. Wiring: register the app in site.config.build.tsx. headerApp and

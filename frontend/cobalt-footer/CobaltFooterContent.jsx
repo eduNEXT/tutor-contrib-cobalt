@@ -49,7 +49,7 @@ const DEFAULT_SOCIAL_LINKS = [
 
 // The tenant's footer_override (custom HTML), or null when it is not set.
 // Shared with the wrappers, which render this component when it is set even
-// with ENABLE_COBALT_FOOTER off.
+// with COBALT_ENABLE_FOOTER off.
 export const getFooterOverride = (cfg) => {
   const footerOverride = cfg?.footer_override;
   return typeof footerOverride === "string" && footerOverride.trim()
@@ -59,7 +59,7 @@ export const getFooterOverride = (cfg) => {
 
 // Cobalt footer. Platform-agnostic, with no kill-switch: CobaltFooter wraps it
 // for the legacy MFEs (fallback to the Open edX footer) and the frontend-base
-// app renders it from a slot operation whose condition is ENABLE_COBALT_FOOTER
+// app renders it from a slot operation whose condition is COBALT_ENABLE_FOOTER
 // or a footer_override.
 const CobaltFooterContent = () => {
   const { formatMessage } = useIntl();
@@ -163,7 +163,7 @@ const CobaltFooterContent = () => {
   );
 
   // footer_override mirrors bragi's footer.html: when it is a non-empty string
-  // it replaces the whole footer, regardless of ENABLE_COBALT_FOOTER (the
+  // it replaces the whole footer, regardless of COBALT_ENABLE_FOOTER (the
   // wrappers render this component when it is set; see getFooterOverride).
   // It is the tenant's custom HTML (Control Center -> Look & Feel -> Footer), so
   // it is customer-editable. It is rendered as is, like `| n` in bragi, and

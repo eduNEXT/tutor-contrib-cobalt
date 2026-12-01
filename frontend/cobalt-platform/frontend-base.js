@@ -19,7 +19,7 @@ export const COBALT_APP_ID = "io.edunext.frontend.app.cobalt";
 
 // MFE_CONFIG as the legacy MFEs see it. /api/frontend_site_config/v1/ moves
 // some MFE_CONFIG keys to the site config and leaves the rest (COBALT_*,
-// ENABLE_COBALT_*, SUPPORT_URL, ...) in commonAppConfig, which getAppConfig()
+// COBALT_ENABLE_*, SUPPORT_URL, ...) in commonAppConfig, which getAppConfig()
 // merges into our app config. Rebuild the moved keys so the components read
 // the same names on both platforms.
 export const getCobaltConfig = () => {

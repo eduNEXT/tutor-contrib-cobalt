@@ -9,7 +9,7 @@ import messages from "./messages";
 // Cobalt desktop header: the shared chrome with the main menu in the middle.
 // Platform-agnostic, with no kill-switch: CobaltDesktopHeader wraps it for the
 // legacy MFEs (fallback to the Open edX header) and the frontend-base app
-// renders it from a slot operation whose condition is ENABLE_COBALT_HEADER.
+// renders it from a slot operation whose condition is COBALT_ENABLE_HEADER.
 const CobaltDesktopHeaderContent = ({
   logo,
   logoAltText,
