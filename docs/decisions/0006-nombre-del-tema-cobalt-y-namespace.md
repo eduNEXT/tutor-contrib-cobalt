@@ -5,6 +5,10 @@
 Aceptado, 2026-10-21. Reemplaza los nombres de llaves, componentes y archivos
 definidos en ADR-0002 a ADR-0005; el resto de esas decisiones sigue vigente.
 
+Reemplazado parcialmente por
+[ADR-0007](0007-renombrar-plugin-a-tutor-contrib-cobalt.md) (2026-12-01): el
+nombre del plugin y sus settings, y los nombres de las flags `ENABLE_COBALT_*`.
+
 ## Contexto
 
 "Modern Theming" describe lo que hace el plugin, pero no es un nombre de tema.

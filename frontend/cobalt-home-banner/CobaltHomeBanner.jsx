@@ -24,7 +24,7 @@ const CobaltHomeBanner = () => {
   const [isOpen, open, close] = useToggle(false);
 
   // Runtime kill-switch: fall back to the default catalog banner when disabled.
-  if (!config.ENABLE_COBALT_HOME_BANNER) {
+  if (!config.COBALT_ENABLE_HOME_BANNER) {
     return <DefaultHomeBanner />;
   }
 

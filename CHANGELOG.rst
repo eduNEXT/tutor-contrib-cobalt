@@ -1,14 +1,44 @@
 Changelog
 =========
 
-All notable changes to ``tutor-modern-theming``. Versions follow `Semantic
+All notable changes to ``tutor-contrib-cobalt`` (named
+``tutor-modern-theming`` up to 0.5.0). Versions follow `Semantic
 Versioning <https://semver.org/>`_; while the major version is 0, a breaking
 change bumps the minor version.
 
 Every release works on Tutor 21 (Ulmo) and Tutor 22 (Verawood) unless its
-entry says otherwise. Pin it with ``pip install
-"git+https://github.com/eduNEXT/tutor-modern-theming.git@vX.Y.Z"`` and
-``MODERN_THEMING_GIT_REF: vX.Y.Z``.
+entry says otherwise. From 0.6.0, pin it with ``pip install
+"git+https://github.com/eduNEXT/tutor-contrib-cobalt.git@vX.Y.Z"``. By default,
+the image builds use the installed commit. If you override
+``COBALT_GIT_REF``, point it to the same version. Releases up to 0.5.0 use the
+previous package and setting names.
+
+0.6.0 (2026-12-01)
+------------------
+
+Changed
+~~~~~~~
+
+- **Breaking**: the package and repository are renamed from
+  ``tutor-modern-theming`` to ``tutor-contrib-cobalt``, the Python module from
+  ``tutor_modern_theming`` to ``tutorcobalt``, and the Tutor plugin name to
+  ``cobalt``. Rendered plugin files now belong under ``env/plugins/cobalt``.
+- **Breaking**: ``MODERN_THEMING_GIT_REF`` is now ``COBALT_GIT_REF``, and
+  ``TUTOR_MODERN_THEMING_VERSION`` is now ``COBALT_VERSION``.
+- **Breaking**: ``ENABLE_COBALT_FOOTER``, ``ENABLE_COBALT_HEADER`` and
+  ``ENABLE_COBALT_HOME_BANNER`` are now ``COBALT_ENABLE_FOOTER``,
+  ``COBALT_ENABLE_HEADER`` and ``COBALT_ENABLE_HOME_BANNER``. The previous
+  names are not read.
+
+Upgrade notes
+~~~~~~~~~~~~~
+
+- Before deploying, add the new flags, with the same values, to custom Tutor
+  patches and every eox-tenant tenant. The plugin turns them on by default, so
+  a component disabled only through an old flag is turned on again.
+- Disable ``tutor-modern-theming`` before uninstalling it. Then install
+  ``tutor-contrib-cobalt``, enable ``cobalt``, remove old settings, save the
+  configuration, rebuild the ``mfe`` and ``openedx`` images and redeploy.
 
 0.5.0 (2026-11-30)
 ------------------

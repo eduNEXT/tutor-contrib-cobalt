@@ -1,4 +1,4 @@
-Tutor Modern Theming
+Tutor Contrib Cobalt
 ====================
 
 ⚠️ Warning
@@ -9,17 +9,18 @@ This is an ``alpha`` / ``pilot`` version of the plugin. Expect changes and insta
 Overview
 --------
 
-``tutor-modern-theming`` is a Tutor plugin by eduNEXT that brings modern,
+``tutor-contrib-cobalt`` is a Tutor plugin by eduNEXT that brings modern,
 token-based theming to Open edX Micro-Frontends (MFEs) through the Frontend
 Plugin Framework (plugin slots), to the frontend-base site through a
 frontend-base app (see `frontend-base site`_), and to legacy Django pages
 through Mako templates.
 
-The theme this plugin delivers is called **Cobalt**. The plugin keeps its own
-name (``tutor-modern-theming``, settings ``MODERN_THEMING_*``); everything that
-belongs to the theme uses the ``COBALT`` namespace:
+The theme this plugin delivers is called **Cobalt**. The package is
+``tutor-contrib-cobalt``, the Tutor plugin name is ``cobalt``, and both the
+plugin settings and everything that belongs to the theme use the ``COBALT``
+namespace:
 
-- ``MFE_CONFIG`` keys: ``ENABLE_COBALT_*`` flags and ``COBALT_FOOTER_*``,
+- ``MFE_CONFIG`` keys: ``COBALT_ENABLE_*`` flags and ``COBALT_FOOTER_*``,
   ``COBALT_HEADER_*`` and ``COBALT_HOME_BANNER_*`` content keys.
 - Components: ``frontend/cobalt-footer/`` (``CobaltFooter``),
   ``frontend/cobalt-header/`` (``CobaltDesktopHeader``,
@@ -67,13 +68,13 @@ Installation
 
 .. code-block:: bash
 
-    pip install git+https://github.com/eduNEXT/tutor-modern-theming.git@<branch-or-tag>
+    pip install git+https://github.com/eduNEXT/tutor-contrib-cobalt.git@<branch-or-tag>
 
 Enable the plugin and save the configuration:
 
 .. code-block:: bash
 
-    tutor plugins enable tutor-modern-theming
+    tutor plugins enable cobalt
     tutor config save
 
 MFE Footer
@@ -97,12 +98,12 @@ Source ref of the frontend files
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 The image builds fetch the frontend and legacy files of this repo by git ref
-(``MODERN_THEMING_GIT_REF``). By default it is the exact commit that pip
+(``COBALT_GIT_REF``). By default it is the exact commit that pip
 installed, so installing the plugin is the only thing to pin:
 
 .. code-block:: bash
 
-    pip install "git+https://github.com/eduNEXT/tutor-modern-theming.git@<branch-tag-or-sha>"
+    pip install "git+https://github.com/eduNEXT/tutor-contrib-cobalt.git@<branch-tag-or-sha>"
     tutor config save
     tutor images build mfe openedx
 
@@ -112,14 +113,14 @@ editable installs) fall back to ``master``. To force another ref:
 
 .. code-block:: bash
 
-    tutor config save --set MODERN_THEMING_GIT_REF=<tag-or-sha>
+    tutor config save --set COBALT_GIT_REF=<tag-or-sha>
 
 Configuration
 -------------
 
 The footer reads everything from ``MFE_CONFIG`` via ``getConfig()``. Set the keys
 through Tutor settings or per tenant (eox-tenant). The Cobalt footer only
-renders when ``ENABLE_COBALT_FOOTER`` is ``true`` and ``footer_override`` is not
+renders when ``COBALT_ENABLE_FOOTER`` is ``true`` and ``footer_override`` is not
 set (see `Custom HTML footer`_); every other key is optional, and when it is
 missing or empty the footer uses the fallback below. The list
 keys (``COBALT_FOOTER_NAV_COLUMNS``, ``COBALT_FOOTER_SOCIAL_LINKS``) fall back
@@ -134,10 +135,10 @@ in both the MFE and the legacy footer.
      - If not set
    * - ``footer_override``
      - The footer is not replaced: the Cobalt footer or the default Open edX
-       footer is shown, as set by ``ENABLE_COBALT_FOOTER``. When set to a
+       footer is shown, as set by ``COBALT_ENABLE_FOOTER``. When set to a
        non-empty string, that HTML replaces the whole footer, regardless of
-       ``ENABLE_COBALT_FOOTER`` (see `Custom HTML footer`_).
-   * - ``ENABLE_COBALT_FOOTER``
+       ``COBALT_ENABLE_FOOTER`` (see `Custom HTML footer`_).
+   * - ``COBALT_ENABLE_FOOTER``
      - The default Open edX footer is shown instead of the Cobalt footer
        (unless ``footer_override`` is set).
    * - ``COBALT_FOOTER_LOGO_SRC``
@@ -174,7 +175,7 @@ the tenant configuration):
 .. code-block:: json
 
    {
-     "ENABLE_COBALT_FOOTER": true,
+     "COBALT_ENABLE_FOOTER": true,
      "COBALT_FOOTER_LOGO_SRC": "https://example.com/static/logo.png",
      "COBALT_FOOTER_LOGO_URL": "https://example.com",
      "COBALT_FOOTER_DESCRIPTION": "Learn anytime, anywhere.",
@@ -224,10 +225,10 @@ customers already configure in the Control Center (Look & Feel → Footer,
 mechanism. The behavior is the same in all of them:
 
 - If ``footer_override`` is a non-empty string, it replaces the whole footer,
-  as in bragi, regardless of ``ENABLE_COBALT_FOOTER``.
-- Otherwise nothing changes: the Cobalt footer when ``ENABLE_COBALT_FOOTER`` is
+  as in bragi, regardless of ``COBALT_ENABLE_FOOTER``.
+- Otherwise nothing changes: the Cobalt footer when ``COBALT_ENABLE_FOOTER`` is
   ``true``, and the default Open edX footer (MFEs), the shell's footer
-  (frontend-base site) or ``footer-original.html`` (legacy) when it is off. The ``ENABLE_COBALT_FOOTER`` kill switch keeps its
+  (frontend-base site) or ``footer-original.html`` (legacy) when it is off. The ``COBALT_ENABLE_FOOTER`` kill switch keeps its
   meaning.
 
 Where to set it:
@@ -285,7 +286,7 @@ side) by **delegation**: every ``lms/templates/footer.html`` in the image — co
 and every theme under ``/openedx/themes`` (e.g. ``bragi``) — is renamed to
 ``footer-original.html`` in place, and the Cobalt footer takes its name.
 
-``ENABLE_COBALT_FOOTER`` is opt-in (same as the MFE footer). A non-empty
+``COBALT_ENABLE_FOOTER`` is opt-in (same as the MFE footer). A non-empty
 ``footer_override`` replaces the whole footer regardless of it (see `Custom HTML
 footer`_). When it is off and ``footer_override`` is not set, the legacy footer
 includes ``footer-original.html``, which the theme lookup
@@ -342,7 +343,7 @@ Legacy footer configuration and fallbacks
 
 The legacy footer reads the same ``MFE_CONFIG`` keys as the MFE footer, resolved
 the same way as ``/api/mfe_config/v1``: tenant configuration first, Django
-settings second. It only renders when ``ENABLE_COBALT_FOOTER`` is ``true`` and
+settings second. It only renders when ``COBALT_ENABLE_FOOTER`` is ``true`` and
 ``footer_override`` is not set.
 
 Every other ``COBALT_FOOTER_*`` key has the same fallback as in the MFE footer (see
@@ -356,10 +357,10 @@ Every other ``COBALT_FOOTER_*`` key has the same fallback as in the MFE footer (
      - If not set
    * - ``footer_override`` (tenant root key, read like bragi's ``footer.html``)
      - The footer is not replaced: the Cobalt footer, or the footer the site
-       would show without this plugin when ``ENABLE_COBALT_FOOTER`` is off.
+       would show without this plugin when ``COBALT_ENABLE_FOOTER`` is off.
        When set to a non-empty string, that HTML replaces the whole footer,
-       regardless of ``ENABLE_COBALT_FOOTER`` (see `Custom HTML footer`_).
-   * - ``ENABLE_COBALT_FOOTER``
+       regardless of ``COBALT_ENABLE_FOOTER`` (see `Custom HTML footer`_).
+   * - ``COBALT_ENABLE_FOOTER``
      - The footer the site would show without this plugin: the active theme's
        footer (e.g. ``bragi``), its parent theme's, or the Open edX default
        (unless ``footer_override`` is set).
@@ -383,7 +384,7 @@ component reuses the catalog MFE's own building blocks via its ``@src`` alias.
 
 Everything customizable comes from ``MFE_CONFIG``, not varsify: varsify cannot
 emit the catalog-specific CSS variables. Use varsify only for Paragon colors.
-The Cobalt banner only renders when ``ENABLE_COBALT_HOME_BANNER`` is ``true``.
+The Cobalt banner only renders when ``COBALT_ENABLE_HOME_BANNER`` is ``true``.
 
 Home banner configuration and fallbacks
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -394,7 +395,7 @@ Home banner configuration and fallbacks
 
    * - Key
      - If not set
-   * - ``ENABLE_COBALT_HOME_BANNER``
+   * - ``COBALT_ENABLE_HOME_BANNER``
      - The default catalog banner is shown instead of the Cobalt banner.
    * - ``COBALT_HOME_BANNER_BACKGROUND_IMAGE``
      - The catalog default: no background image.
@@ -445,7 +446,7 @@ import.
 Header configuration and fallbacks
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The Cobalt header only renders when ``ENABLE_COBALT_HEADER`` is ``true``.
+The Cobalt header only renders when ``COBALT_ENABLE_HEADER`` is ``true``.
 
 .. list-table::
    :header-rows: 1
@@ -453,7 +454,7 @@ The Cobalt header only renders when ``ENABLE_COBALT_HEADER`` is ``true``.
 
    * - Key
      - If not set
-   * - ``ENABLE_COBALT_HEADER``
+   * - ``COBALT_ENABLE_HEADER``
      - The default Open edX desktop header is shown instead of the Cobalt
        header.
    * - ``COBALT_HEADER_MAIN_MENU``
@@ -479,7 +480,7 @@ tenant configuration):
 .. code-block:: json
 
    {
-     "ENABLE_COBALT_HEADER": true,
+     "COBALT_ENABLE_HEADER": true,
      "COBALT_HEADER_MAIN_MENU": [
        { "txt": "Courses", "url": "https://example.com/courses" },
        { "txt": "Programs", "url": "https://example.com/programs" },
@@ -505,7 +506,7 @@ Keeping the MFE and legacy headers consistent
 MFE pages and legacy Django pages only show the same header when the Cobalt
 header is on and configured in one place. To get the same links everywhere:
 
-1. Set ``ENABLE_COBALT_HEADER: true``. When it is off, each side renders its
+1. Set ``COBALT_ENABLE_HEADER: true``. When it is off, each side renders its
    default Open edX header: every MFE shows the menu it builds itself (for
    example ``learner-dashboard`` and ``catalog`` show different links) and the
    legacy pages show the original ``header.html``. Those menus do not match;
@@ -539,7 +540,7 @@ shows the course lockup, like ``CobaltLearningHeader``.
 
 At openedx image build time every ``lms/templates/header/header.html`` (core and
 every theme under ``/openedx/themes``) is renamed to ``header-original.html``
-in place and the Cobalt header takes its name. When ``ENABLE_COBALT_HEADER`` is
+in place and the Cobalt header takes its name. When ``COBALT_ENABLE_HEADER`` is
 off, it includes ``header/header-original.html``, resolved by the theme lookup.
 The same warning applies: themes mounted at runtime hide the build-time change,
 and structure changes must be kept in sync across ``frontend/cobalt-header/``
@@ -568,11 +569,11 @@ site with ``addApp``.
    * - Desktop header
      - ``org.openedx.frontend.slot.header.desktop.v1`` /
        ``org.openedx.frontend.widget.header.desktopLayout.v1``
-     - ``ENABLE_COBALT_HEADER``
+     - ``COBALT_ENABLE_HEADER``
    * - Footer
      - ``org.openedx.frontend.slot.footer.desktop.v1`` /
        ``org.openedx.frontend.widget.footer.desktopLayout.v1``
-     - ``ENABLE_COBALT_FOOTER``
+     - ``COBALT_ENABLE_FOOTER``
 
 Because the shell is shared, this covers **every app in the site**: an app that
 tutor-mfe adds later gets the Cobalt header and footer with no change to this
@@ -613,7 +614,7 @@ Same keys and fallbacks as the MFE header and footer (see `Configuration`_ and
 ``/api/frontend_site_config/v1/``, which turns the ``MFE_CONFIG`` of the
 current tenant into the site config:
 
-- ``ENABLE_COBALT_*``, ``COBALT_*``, ``SUPPORT_URL`` and the other keys it does
+- ``COBALT_ENABLE_*``, ``COBALT_*``, ``SUPPORT_URL`` and the other keys it does
   not know end up in ``commonAppConfig``, which ``getAppConfig()`` merges into
   ``cobaltApp``'s config. Per tenant, as in the MFEs.
 - ``LMS_BASE_URL``, ``STUDIO_BASE_URL``, ``LOGIN_URL``, ``LOGOUT_URL``,
@@ -627,7 +628,7 @@ Build
 Nothing to configure: the same ``tutor images build mfe`` builds it.
 
 - ``mfe-dockerfile-pre-npm-build-site`` fetches this repo at
-  ``MODERN_THEMING_GIT_REF`` and runs ``frontend/install-site.sh src/cobalt``,
+  ``COBALT_GIT_REF`` and runs ``frontend/install-site.sh src/cobalt``,
   which copies the app, the components the site can use and the frontend-base
   platform layer. The MFE-only wrappers (``CobaltFooter.jsx``,
   ``CobaltDesktopHeader.jsx``, ``CobaltLearningHeader.jsx``) are not copied:
@@ -672,11 +673,11 @@ more; rename them in the Tutor settings and in every tenant configuration
    * - Before
      - Now
    * - ``ENABLE_EDUNEXT_FOOTER``
-     - ``ENABLE_COBALT_FOOTER``
+     - ``COBALT_ENABLE_FOOTER``
    * - ``ENABLE_EDUNEXT_HEADER``
-     - ``ENABLE_COBALT_HEADER``
+     - ``COBALT_ENABLE_HEADER``
    * - ``ENABLE_EDUNEXT_HOME_BANNER``
-     - ``ENABLE_COBALT_HOME_BANNER``
+     - ``COBALT_ENABLE_HOME_BANNER``
    * - ``FOOTER_*`` (e.g. ``FOOTER_LOGO_SRC``, ``FOOTER_NAV_COLUMNS``)
      - ``COBALT_FOOTER_*`` (e.g. ``COBALT_FOOTER_LOGO_SRC``)
    * - ``HEADER_MAIN_MENU`` / ``HEADER_USER_MENU_EXTRA_LINKS``
@@ -686,8 +687,27 @@ more; rename them in the Tutor settings and in every tenant configuration
 
 The standard Open edX keys the theme also reads (``LMS_BASE_URL``,
 ``LOGO_URL``, ``LOGO_TRADEMARK_URL``, ``SITE_NAME``, ``PARAGON_THEME_URLS``,
-etc.) keep their names. ``MODERN_THEMING_GIT_REF`` is a plugin setting and also
-keeps its name.
+etc.) keep their names.
+
+Upgrading to the ``COBALT_`` prefix
+-----------------------------------
+
+The on/off flags now start with ``COBALT_``. The previous names are not read.
+Rename them in Tutor patches and in eox-tenant tenants. The plugin turns the
+three flags on by default, so a site that only sets an old flag to ``false``
+gets the Cobalt component turned on again.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Previous name
+     - New name
+   * - ``ENABLE_COBALT_FOOTER``
+     - ``COBALT_ENABLE_FOOTER``
+   * - ``ENABLE_COBALT_HEADER``
+     - ``COBALT_ENABLE_HEADER``
+   * - ``ENABLE_COBALT_HOME_BANNER``
+     - ``COBALT_ENABLE_HOME_BANNER``
 
 Roadmap
 -------

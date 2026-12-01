@@ -10,9 +10,9 @@ import HeaderNotificationsSlot from "./HeaderNotifications";
 // MFE gave it. The frontend-base app does not use this file (the site has no
 // frontend-component-header): it renders CobaltDesktopHeaderContent directly.
 const CobaltDesktopHeader = ({ component }) => {
-  // Runtime kill-switch: when ENABLE_COBALT_HEADER is falsy, render the
+  // Runtime kill-switch: when COBALT_ENABLE_HEADER is falsy, render the
   // default Open edX desktop header untouched.
-  if (!getCobaltConfig()?.ENABLE_COBALT_HEADER) {
+  if (!getCobaltConfig()?.COBALT_ENABLE_HEADER) {
     return component;
   }
 
