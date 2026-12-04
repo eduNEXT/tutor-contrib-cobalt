@@ -417,7 +417,8 @@ that share the same chrome (``CobaltHeaderBase``: logo, main menu, Help link,
 user menu, Sign in / Register):
 
 - ``CobaltDesktopHeader``, injected into
-  ``org.openedx.frontend.layout.header_desktop.v1`` (Wrap of the default) for
+  ``org.openedx.frontend.layout.header_desktop.v1`` and
+  ``org.openedx.frontend.layout.header_mobile.v1`` (Wrap of the default) for
   the MFEs that use ``frontend-component-header``'s standard header:
   ``account``, ``catalog``, ``communications``, ``discussions``, ``gradebook``,
   ``learner-dashboard``, ``ora-grading``, ``profile``.
@@ -426,9 +427,25 @@ user menu, Sign in / Register):
   what ``LearningHeader`` needs: the course lockup (org, number and title) in
   place of the main menu, and ``showUserDropdown``.
 
-Not covered yet (see `Roadmap`_): the Studio header (``authoring``) and the
-mobile header (``header_mobile.v1``). The frontend-base site gets the desktop
-header from ``cobaltApp`` instead (see `frontend-base site`_).
+Not covered yet (see `Roadmap`_): the Studio header (``authoring``). The
+frontend-base site gets the header from ``cobaltApp`` instead (see
+`frontend-base site`_).
+
+Small screens (768px and below) show the same Cobalt header in every renderer
+(MFEs, learning, legacy pages and the frontend-base site) instead of the Open
+edX mobile header:
+
+- The main menu (``COBALT_HEADER_MAIN_MENU``) moves behind a menu button, left
+  of the logo, that opens it below the bar, one link per row. Escape, a click
+  outside it or a chosen link closes it. Without a main menu there is no
+  button.
+- Course pages (no main menu) show the same course lockup as on desktop; the
+  course title is truncated first when the bar is short of room.
+- The username is hidden (only the avatar shows) and, below 576px, so is the
+  Register button: anonymous users get Sign in, whose page links to
+  registration. The logo shrinks if the bar is still short of room, so the
+  page never scrolls sideways.
+- ``ENABLE_COBALT_HEADER`` off restores the Open edX mobile header too.
 
 The header reuses the session data from ``AppContext`` (login state, avatar,
 username) instead of rebuilding it and keeps the base logged-in / logged-out
@@ -523,8 +540,8 @@ header is on and configured in one place. To get the same links everywhere:
 
 Expected differences: course pages (the ``learning`` MFE, legacy course pages
 and the instructor dashboard on the frontend-base site) show the course lockup
-instead of the main menu, and MFEs outside the list above
-(``authoring``, the mobile header) keep the default Open edX header.
+instead of the main menu, and MFEs outside the list above (``authoring``)
+keep the default Open edX header.
 
 Colors come from Paragon design tokens (``--pgn-color-*``), varsify per tenant,
 same as the footer.
@@ -592,9 +609,9 @@ Behavior:
   course tab has the same header. The course comes from the shell's
   ``header.primaryLinks.v1`` slot, where the course app adds it. This is a
   second REPLACE of the same shell widget, with the opposite condition.
-- **Mobile** (below 768px, the shell's breakpoint): the Cobalt header hides
-  itself and the shell's mobile header shows, as in the MFEs, where Cobalt only
-  fills ``header_desktop.v1``.
+- **Mobile** (768px and below, the shell's breakpoint): the shell's mobile
+  layout is replaced the same way, with the same header and conditions, so
+  small screens show the Cobalt header as in the MFEs (see `MFE Header`_).
 - **Chromeless routes** (e.g. login): apps that ask the shell for no header and
   footer get none, Cobalt included.
 - **Landmarks**: the shell already wraps the header in ``<header><nav>`` with a
@@ -655,8 +672,7 @@ add it to ``apps`` and set ``runtimeConfigJsonUrl`` to the LMS
 ``/api/frontend_site_config/v1/`` so the ``COBALT_*`` keys arrive. Keep
 ``src/cobalt/`` and ``.cobalt-sync/`` out of git (``.git/info/exclude``).
 
-Not covered yet: the mobile header and the catalog home banner (see
-`Roadmap`_).
+Not covered yet: the catalog home banner (see `Roadmap`_).
 
 Upgrading from the eduNEXT-named keys
 -------------------------------------
@@ -693,8 +709,6 @@ Roadmap
 -------
 
 - Studio header (``authoring``, ``StudioHeader``) for Ulmo and Verawood.
-- Mobile header: ``header_mobile.v1`` in the MFEs and the shell's mobile layout
-  on the frontend-base site.
 - Catalog home banner on the frontend-base site (catalog moves to frontend-base
   in Willow), without depending on catalog internals.
 

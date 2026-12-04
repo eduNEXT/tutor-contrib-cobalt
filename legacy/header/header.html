@@ -1,5 +1,5 @@
 ## mako
-## Cobalt theme (tutor-modern-theming) — legacy (Django/Mako) desktop header.
+## Cobalt theme (tutor-modern-theming) — legacy (Django/Mako) header, desktop and small screens.
 ##
 ## Second renderer of the SAME header as the React MFE header
 ## (frontend/cobalt-header/): same MFE_CONFIG keys, same defaults, same markup
@@ -80,6 +80,10 @@ logo_destination = lms_base_url + '/dashboard'
 
 # Only COBALT_HEADER_MAIN_MENU, like the React header: no menu when unset.
 main_links = mfe_config.get('COBALT_HEADER_MAIN_MENU') or []
+
+# Paragon's Menu icon (@openedx/paragon/icons), same path as MENU_ICON_PATH in
+# CobaltHeaderBase.jsx.
+MENU_ICON_PATH = 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z'
 
 # Course pages: course lockup in place of the main menu, like CobaltLearningHeader (frontend/cobalt-header/CobaltLearningHeader.jsx).
 course = context.get('course', None)
@@ -169,6 +173,7 @@ else:
       margin: 0;
       padding: 0;
       box-shadow: none;
+      /* The small-screen menu opens below the bar, over the page. */
       position: relative;
       z-index: 1000;
     }
@@ -206,6 +211,21 @@ else:
     #header-cobalt .chd-help a:hover, #header-cobalt .chd-help a:focus { color: var(--pgn-color-brand-base, #9D0054) !important; }
 
     #header-cobalt .chd-right { display: flex; align-items: center; margin-left: auto; }
+
+    /* Menu button: small screens only (see the media query below). Same box as
+       a Paragon IconButton with the menu link color. */
+    #header-cobalt .chd-menu-toggle {
+      display: none; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 2.5rem; height: 2.5rem; padding: 0; margin: 0; border: 0;
+      border-radius: var(--pgn-size-btn-border-radius-base, 0.375rem);
+      background: transparent; box-shadow: none; text-shadow: none;
+      color: var(--pgn-color-primary-700, #082644); cursor: pointer;
+    }
+    #header-cobalt .chd-menu-toggle:hover, #header-cobalt .chd-menu-toggle:focus,
+    #header-cobalt .chd-menu-toggle[aria-expanded="true"] {
+      color: var(--pgn-color-brand-base, #9D0054);
+      background-color: var(--pgn-color-btn-hover-bg-outline-primary, #F0F3F5);
+    }
 
     /* Buttons (Paragon Button: outline-primary user toggle and register).
        Sizes, radius and colors come from the Paragon --pgn-* button tokens
@@ -274,16 +294,37 @@ else:
 
     #header-cobalt .chd-auth-actions { display: flex; align-items: center; }
     #header-cobalt .chd-auth-actions .chd-nav-link { margin-right: 0.5rem; }
+    #header-cobalt .chd-auth-actions > * { white-space: nowrap; }
 
-    /* Same breakpoints as the MFE header: CobaltHeader.scss hides the main
-       menu at 768px and below; the username uses Bootstrap's d-md-inline
-       (hidden below 768px). */
+    /* Same breakpoints as the MFE header: CobaltHeader.scss moves the main
+       menu behind the menu button at 768px and below; the username uses
+       Bootstrap's d-md-inline (hidden below 768px). */
     @media (max-width: 768px) {
-      #header-cobalt .chd-main-nav { display: none; }
-      #header-cobalt .chd-container { gap: 0.75rem; }
+      #header-cobalt .chd-container { gap: 0.5rem; padding: 0 1rem; }
+      /* The logo gives way when the bar is short of room, so the page never
+         scrolls sideways. */
+      #header-cobalt .chd-logo-link { min-width: 0; }
+      #header-cobalt .chd-logo { max-width: 100%; }
+      #header-cobalt .chd-course-info { flex-basis: 0; }
+      #header-cobalt .chd-menu-toggle { display: inline-flex; }
+      #header-cobalt .chd-menu {
+        display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 1000;
+        padding: 0.5rem 0;
+        background-color: var(--pgn-color-white, #FFFFFF);
+        border-bottom: 1px solid var(--pgn-color-light-400, #E9E6E4);
+        box-shadow: var(--pgn-elevation-box-shadow-lg, 0 0.5rem 1rem rgba(0, 0, 0, 0.15));
+      }
+      #header-cobalt .chd-menu.show { display: block; }
+      #header-cobalt .chd-main-nav { flex-direction: column; gap: 0; }
+      #header-cobalt .chd-main-nav a.chd-nav-link { display: inline-block; }
     }
     @media (max-width: 767.98px) {
       #header-cobalt .chd-username { display: none; }
+    }
+    /* Phones: only Sign in stays in the bar (CobaltHeader.scss). */
+    @media (max-width: 575.98px) {
+      #header-cobalt .chd-register { display: none !important; }
+      #header-cobalt .chd-auth-actions .chd-nav-link { margin-right: 0; }
     }
   </style>
 
@@ -296,6 +337,14 @@ else:
       )}
     % endif
     <div class="chd-container">
+      % if main_links and not course:
+      <button type="button" id="cobalt-header-menu-toggle" class="chd-menu-toggle"
+              aria-label="${_('Menu')}" aria-expanded="false" aria-controls="cobalt-header-menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="${MENU_ICON_PATH}" fill="currentColor"/>
+        </svg>
+      </button>
+      % endif
       <a href="${logo_destination}" class="chd-logo-link" aria-label="${logo_alt}">
         <img class="chd-logo" src="${logo_src}" alt="${logo_alt}"/>
       </a>
@@ -308,13 +357,15 @@ else:
         </div>
       </div>
       % elif main_links:
-      <nav aria-label="${_('Main menu')}">
-        <ul class="chd-main-nav">
-          % for link in main_links:
-          <li><a class="chd-nav-link" href="${link.get('url', '')}" target="${link.get('target') or '_self'}">${link.get('txt', '')}</a></li>
-          % endfor
-        </ul>
-      </nav>
+      <div id="cobalt-header-menu" class="chd-menu">
+        <nav aria-label="${_('Main menu')}">
+          <ul class="chd-main-nav">
+            % for link in main_links:
+            <li><a class="chd-nav-link" href="${link.get('url', '')}" target="${link.get('target') or '_self'}">${link.get('txt', '')}</a></li>
+            % endfor
+          </ul>
+        </nav>
+      </div>
       % endif
 
       <div class="chd-right">
@@ -338,12 +389,46 @@ else:
         % else:
         <div class="chd-auth-actions">
           <a class="chd-nav-link" href="${login_url}">${_('Sign in')}</a>
-          <a class="chd-btn chd-btn-outline-primary" href="${register_url}">${_('Register')}</a>
+          <a class="chd-btn chd-btn-outline-primary chd-register" href="${register_url}">${_('Register')}</a>
         </div>
         % endif
       </div>
     </div>
   </header>
+
+  % if main_links and not course:
+  <script>
+    // Small-screen main menu, same behavior as CobaltHeaderBase.jsx: the button
+    // toggles it; Escape (focus back on the button), a click outside it or a
+    // chosen link closes it.
+    (function () {
+      var toggle = document.getElementById('cobalt-header-menu-toggle');
+      var menu = document.getElementById('cobalt-header-menu');
+      if (!toggle || !menu) { return; }
+      function setOpen(open) {
+        menu.classList.toggle('show', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      toggle.addEventListener('click', function (event) {
+        event.stopPropagation();
+        setOpen(!menu.classList.contains('show'));
+      });
+      menu.addEventListener('click', function (event) {
+        if (event.target.closest('a')) { setOpen(false); }
+      });
+      // Capture phase: the user menu button stops its click from bubbling.
+      document.addEventListener('click', function (event) {
+        if (!menu.contains(event.target) && !toggle.contains(event.target)) { setOpen(false); }
+      }, true);
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && menu.classList.contains('show')) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+    }());
+  </script>
+  % endif
 
   % if logged_in:
   <script>

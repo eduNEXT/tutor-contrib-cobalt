@@ -10,6 +10,21 @@ entry says otherwise. Pin it with ``pip install
 "git+https://github.com/eduNEXT/tutor-modern-theming.git@vX.Y.Z"`` and
 ``MODERN_THEMING_GIT_REF: vX.Y.Z``.
 
+Unreleased
+----------
+
+Added
+~~~~~
+
+- Cobalt header on small screens (768px and below) in every renderer: the
+  MFEs' ``header_mobile.v1``, the frontend-base site's mobile layout, the
+  learning MFE and the legacy pages show the same Cobalt header as on desktop
+  instead of the Open edX mobile header. The main menu moves behind a menu
+  button that opens it below the bar. Course pages, the instructor dashboard
+  included, keep the course header. Desktop does not change. With
+  ``ENABLE_COBALT_HEADER`` off the Open edX mobile header renders. No
+  configuration changes; rebuild the ``mfe`` and ``openedx`` images.
+
 0.5.0 (2026-11-30)
 ------------------
 
