@@ -311,20 +311,23 @@ hooks.Filters.ENV_PATCHES.add_items(
 
 
 ########################################
-# MFE HEADER (standard desktop header)
+# MFE HEADER (standard header, desktop and mobile)
 ########################################
 #
 # Same Option B delivery as the footer. Only the STANDARD header
-# (frontend-component-header's DesktopHeader) exposes a whole-header slot
-# (header_desktop.v1), so this covers the MFEs that use it. The CobaltHeader
-# reuses the auth data from AppContext / the slot props (login state, avatar,
-# user menu) instead of rebuilding it, and reads MFE_CONFIG for the Cobalt
-# extras (COBALT_HEADER_MAIN_MENU, COBALT_HEADER_USER_MENU_EXTRA_LINKS).
+# (frontend-component-header's Header) exposes whole-header slots
+# (header_desktop.v1 and header_mobile.v1), so this covers the MFEs that use
+# it. CobaltDesktopHeader fills both, so small screens get the same Cobalt
+# header (its main menu behind a menu button) instead of the Open edX one. The
+# CobaltHeader reuses the auth data from AppContext / the slot props (login
+# state, avatar, user menu) instead of rebuilding it, and reads MFE_CONFIG for
+# the Cobalt extras (COBALT_HEADER_MAIN_MENU,
+# COBALT_HEADER_USER_MENU_EXTRA_LINKS).
 #
 # The learning MFE does not render that header: it wraps LearningHeader in its
 # own whole-header slot (header_learning.v1), covered below with
-# CobaltLearningHeader. Not covered: Studio header (StudioHeader) and the
-# mobile header (header_mobile.v1); see docs/decisions/0005.
+# CobaltLearningHeader. Not covered: Studio header (StudioHeader); see
+# docs/decisions/0005.
 
 # MFEs that render frontend-component-header's standard Header (i.e. expose
 # org.openedx.frontend.layout.header_desktop.v1). catalog's CatalogHeader wraps
@@ -342,6 +345,7 @@ COBALT_HEADER_MFES = [
 ]
 
 HEADER_DESKTOP_SLOT_ID = "org.openedx.frontend.layout.header_desktop.v1"
+HEADER_MOBILE_SLOT_ID = "org.openedx.frontend.layout.header_mobile.v1"
 
 # Wrap, not Hide + Insert: the host MFE passes the header props (logo, menus,
 # user) only to the slot's default content, so a wrapper gets that element
@@ -377,8 +381,15 @@ for mfe in COBALT_HEADER_MFES:
             "const CobaltDesktopHeader = require('./src/cobalt-header').default;",
         )
     )
-    # 3. Wiring: register the desktop header slot for this MFE.
-    PLUGIN_SLOTS.add_item((mfe, HEADER_DESKTOP_SLOT_ID, HEADER_DESKTOP_SLOT_CONFIG))
+    # 3. Wiring: register the desktop and mobile header slots for this MFE.
+    #    Both get the same wrapper: with ENABLE_COBALT_HEADER off it renders
+    #    the slot's own Open edX header (desktop or mobile).
+    PLUGIN_SLOTS.add_items(
+        [
+            (mfe, HEADER_DESKTOP_SLOT_ID, HEADER_DESKTOP_SLOT_CONFIG),
+            (mfe, HEADER_MOBILE_SLOT_ID, HEADER_DESKTOP_SLOT_CONFIG),
+        ]
+    )
 
 # Learning MFE: same Cobalt chrome, keeping what LearningHeader needs (course
 # lockup, Help link, showUserDropdown). The slot is defined by

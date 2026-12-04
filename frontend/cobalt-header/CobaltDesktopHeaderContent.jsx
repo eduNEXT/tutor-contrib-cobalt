@@ -6,7 +6,8 @@ import { getCobaltConfig, sendTrackEvent, useIntl } from "../cobalt-platform";
 import CobaltHeaderBase from "./CobaltHeaderBase";
 import messages from "./messages";
 
-// Cobalt desktop header: the shared chrome with the main menu in the middle.
+// Cobalt header for every non-course page: the shared chrome with the main menu
+// (inline on desktop, behind the menu button on small screens).
 // Platform-agnostic, with no kill-switch: CobaltDesktopHeader wraps it for the
 // legacy MFEs (fallback to the Open edX header) and the frontend-base app
 // renders it from a slot operation whose condition is ENABLE_COBALT_HEADER.
@@ -32,6 +33,23 @@ const CobaltDesktopHeaderContent = ({
     });
   };
 
+  const menu = mainLinks.length > 0 && (
+    <Nav className="chd-main-nav" aria-label={formatMessage(messages.mainMenu)}>
+      {mainLinks.map((link) => (
+        <Nav.Item key={link.url}>
+          <Nav.Link
+            href={link.url}
+            target={link.target || "_self"}
+            onClick={handleLinkClick}
+            className="chd-nav-link"
+          >
+            {link.txt}
+          </Nav.Link>
+        </Nav.Item>
+      ))}
+    </Nav>
+  );
+
   return (
     <CobaltHeaderBase
       logo={logo}
@@ -39,27 +57,8 @@ const CobaltDesktopHeaderContent = ({
       logoDestination={logoDestination}
       avatar={avatar}
       actions={actions}
-    >
-      {mainLinks.length > 0 && (
-        <Nav
-          className="chd-main-nav"
-          aria-label={formatMessage(messages.mainMenu)}
-        >
-          {mainLinks.map((link) => (
-            <Nav.Item key={link.url}>
-              <Nav.Link
-                href={link.url}
-                target={link.target || "_self"}
-                onClick={handleLinkClick}
-                className="chd-nav-link"
-              >
-                {link.txt}
-              </Nav.Link>
-            </Nav.Item>
-          ))}
-        </Nav>
-      )}
-    </CobaltHeaderBase>
+      menu={menu || null}
+    />
   );
 };
 

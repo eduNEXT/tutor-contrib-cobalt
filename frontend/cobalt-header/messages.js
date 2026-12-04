@@ -11,6 +11,12 @@ const messages = defineMessages({
     defaultMessage: "Main menu",
     description: "Aria label for the header main navigation",
   },
+  menuToggle: {
+    id: "cobalt.header.menuToggle",
+    defaultMessage: "Menu",
+    description:
+      "Aria label for the button that opens the main menu on small screens",
+  },
   dashboard: {
     id: "cobalt.header.userMenu.dashboard",
     defaultMessage: "Dashboard",
@@ -32,9 +38,9 @@ const messages = defineMessages({
     description: "User dropdown link to the order history page",
   },
   help: {
-    id: 'cobalt.header.help',
-    defaultMessage: 'Help',
-    description: 'Header link to the help center (SUPPORT_URL)',
+    id: "cobalt.header.help",
+    defaultMessage: "Help",
+    description: "Header link to the help center (SUPPORT_URL)",
   },
   signOut: {
     id: "cobalt.header.userMenu.signOut",

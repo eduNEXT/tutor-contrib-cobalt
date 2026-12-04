@@ -2,6 +2,8 @@
 // approach as CobaltFooter.scss. Colors follow the tenant's varsify variants.
 
 .cobalt-header {
+  // The small-screen menu opens below the bar, over the page.
+  position: relative;
   background-color: var(--pgn-color-white);
   border-bottom: 1px solid var(--pgn-color-light-400);
 
@@ -73,6 +75,30 @@
     gap: 0.5rem;
   }
 
+  // Menu button: small screens only (see the media query below). Same box as a
+  // Paragon IconButton with the menu link color.
+  .chd-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--pgn-size-btn-border-radius-base, 0.375rem);
+    background: transparent;
+    color: var(--pgn-color-primary-700);
+    cursor: pointer;
+
+    &:hover,
+    &:focus,
+    &[aria-expanded="true"] {
+      color: var(--pgn-color-brand-base);
+      background-color: var(--pgn-color-btn-hover-bg-outline-primary, #F0F3F5);
+    }
+  }
+
   // Help link, before the user menu. Any element a plugin renders in the
   // learning help slot gets the same look as long as it is a link.
   .chd-help {
@@ -87,9 +113,14 @@
     @include chd-menu-link;
   }
 
-  // Sign in, next to Register for anonymous users.
+  // Sign in, next to Register for anonymous users. Neither wraps when the bar
+  // is short of room (long translations).
   .chd-auth-actions .chd-nav-link {
     margin-right: 0.5rem;
+  }
+
+  .chd-auth-actions > * {
+    white-space: nowrap;
   }
 
   // Learning header: course lockup (in place of the main menu), same truncation as frontend-component-header's .course-title-lockup.
@@ -109,12 +140,71 @@
   }
 
   @media (max-width: 768px) {
-    .chd-main-nav {
-      display: none;
+    .chd-container {
+      gap: 0.5rem;
+      padding: 0 1rem;
     }
 
-    .chd-container {
-      gap: 0.75rem;
+    // The logo is the item that gives way when the bar is short of room (menu
+    // button, Sign in and Register, or long translations), so the page never
+    // scrolls sideways.
+    .chd-logo-link {
+      min-width: 0;
+    }
+
+    .chd-logo {
+      max-width: 100%;
+    }
+
+    // Course pages: the course title gives way before the logo.
+    .chd-course-info {
+      flex-basis: 0;
+    }
+
+    .chd-menu-toggle {
+      display: inline-flex;
+    }
+
+    // The main menu becomes a panel below the bar, one link per row, opened
+    // with the menu button.
+    .chd-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 0.5rem 0;
+      background-color: var(--pgn-color-white);
+      border-bottom: 1px solid var(--pgn-color-light-400);
+      box-shadow: var(--pgn-elevation-box-shadow-lg, 0 0.5rem 1rem rgba(0, 0, 0, 0.15));
+
+      &.show {
+        display: block;
+      }
+    }
+
+    .chd-main-nav {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0;
+    }
+
+    // The underline spans the link text only, as on desktop.
+    .chd-main-nav .chd-nav-link {
+      display: inline-block;
+    }
+  }
+
+  // Phones (same breakpoint that hides the username): only Sign in stays in
+  // the bar; the sign-in page links to registration.
+  @media (max-width: 575.98px) {
+    .chd-register {
+      display: none !important;
+    }
+
+    .chd-auth-actions .chd-nav-link {
+      margin-right: 0;
     }
   }
 }

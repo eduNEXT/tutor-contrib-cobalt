@@ -37,10 +37,11 @@ const isCoursePage = () => {
   );
 };
 
-// Same breakpoint as the shell's DesktopLayout/MobileLayout (and
-// CobaltHeader.scss). The widget we replace hides itself below it so the
-// shell's mobile header shows, exactly like the legacy MFEs, where Cobalt only
-// fills header_desktop.v1.
+// The shell renders a desktop slot and a mobile slot and shows one of them
+// with the same breakpoint as useIsMobile (DesktopLayout/MobileLayout). Cobalt
+// REPLACEs both layouts with the same header, each copy rendering only on its
+// side, so small screens get the Cobalt header (its main menu behind a menu
+// button) instead of the shell's mobile header.
 const MOBILE_QUERY = "(max-width: 768px)";
 
 const useIsMobile = () => {
@@ -62,11 +63,16 @@ const desktopOnly = (Component) =>
     return useIsMobile() ? null : createElement(Component);
   };
 
+const mobileOnly = (Component) =>
+  function CobaltSiteMobileOnly() {
+    return useIsMobile() ? createElement(Component) : null;
+  };
+
 // Course pages show the course instead of the main menu, like the Cobalt
 // learning header (CobaltLearningHeader) in the learning MFE and legacy course
 // pages, so every course tab has the same header. The course app puts its
 // course info in the shell's primaryLinks slot (the instructor dashboard's
-// CourseInfoSlot), which the replaced desktop layout no longer renders.
+// CourseInfoSlot), which the replaced shell layouts no longer render.
 const CobaltSiteCourseHeader = () =>
   createElement(
     CobaltHeaderBase,
@@ -87,8 +93,8 @@ export const cobaltApp = {
   // commonAppConfig (the tenant MFE_CONFIG) merged in.
   config: {},
   slots: [
-    // Two REPLACEs of the same widget with opposite page conditions: at most
-    // one of them applies.
+    // Header: for each shell layout (desktop, mobile), two REPLACEs of its
+    // widget with opposite page conditions, so at most one of them applies.
     {
       slotId: "org.openedx.frontend.slot.header.desktop.v1",
       id: "io.edunext.frontend.widget.cobalt.headerDesktop.v1",
@@ -105,6 +111,26 @@ export const cobaltApp = {
       relatedId: "org.openedx.frontend.widget.header.desktopLayout.v1",
       op: WidgetOperationTypes.REPLACE,
       component: desktopOnly(CobaltSiteCourseHeader),
+      condition: {
+        callback: () => isEnabled("ENABLE_COBALT_HEADER") && isCoursePage(),
+      },
+    },
+    {
+      slotId: "org.openedx.frontend.slot.header.mobile.v1",
+      id: "io.edunext.frontend.widget.cobalt.headerMobile.v1",
+      relatedId: "org.openedx.frontend.widget.header.mobileLayout.v1",
+      op: WidgetOperationTypes.REPLACE,
+      component: mobileOnly(CobaltDesktopHeaderContent),
+      condition: {
+        callback: () => isEnabled("ENABLE_COBALT_HEADER") && !isCoursePage(),
+      },
+    },
+    {
+      slotId: "org.openedx.frontend.slot.header.mobile.v1",
+      id: "io.edunext.frontend.widget.cobalt.headerCourseMobile.v1",
+      relatedId: "org.openedx.frontend.widget.header.mobileLayout.v1",
+      op: WidgetOperationTypes.REPLACE,
+      component: mobileOnly(CobaltSiteCourseHeader),
       condition: {
         callback: () => isEnabled("ENABLE_COBALT_HEADER") && isCoursePage(),
       },
