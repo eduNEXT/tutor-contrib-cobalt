@@ -409,6 +409,94 @@ The search field and the promo video keep the catalog behavior: the search field
 shows only when ``ENABLE_COURSE_DISCOVERY`` is ``true``, and the promo video uses
 ``HOMEPAGE_PROMO_VIDEO_YOUTUBE_ID``.
 
+Custom HTML around the home courses list (catalog)
+--------------------------------------------------
+
+A tenant can add its own HTML above and below the course cards of the catalog
+home page, like bragi's ``home_features_html`` and ``home_text_bottom_html``.
+The plugin inserts ``frontend/cobalt-home-html/`` into the catalog MFE's
+``org.openedx.frontend.catalog.home_page.courses_list`` slot, before and after
+the default course list.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Key (``MFE_CONFIG``)
+     - What it does
+   * - ``COBALT_HOME_COURSES_TOP_HTML``
+     - HTML between the home banner and the course cards, wrapped in
+       ``<div class="cobalt-home-courses-top">``. If not set or empty, nothing
+       is rendered.
+   * - ``COBALT_HOME_COURSES_BOTTOM_HTML``
+     - HTML after the course cards, wrapped in
+       ``<div class="cobalt-home-courses-bottom">``. If not set or empty,
+       nothing is rendered.
+
+- The HTML is rendered as is, like ``footer_override``: it is not sanitized, so
+  ``class``, ``style`` attributes and ``<style>`` tags work. ``<script>`` tags
+  do not run.
+- The text is not translated: the same HTML is shown in every language.
+- To hide the course cards and keep only the custom HTML, set
+  ``"NON_BROWSABLE_COURSES": true`` in ``MFE_CONFIG``. This is a catalog
+  setting: it also hides "Discover New" in the catalog header, but ``/courses``
+  stays reachable. Both HTML sections still render.
+- Only the catalog MFE home page. The legacy LMS home page keeps using the
+  theme's own keys (bragi's ``home_*_html``), and catalog is not on the
+  frontend-base site until Willow.
+
+Styling the custom HTML
+^^^^^^^^^^^^^^^^^^^^^^^
+
+The catalog MFE does not load the legacy CSS of the tenant
+(``css_overrides_inline_extra``, ``css_overrides_file_extra``), so HTML copied
+from a bragi home page loses its classes. In order of preference:
+
+1. **Paragon classes.** The MFEs already load Paragon and its utility classes.
+   Color classes use the tenant's Paragon tokens, so the sections follow its
+   palette. For example: layout (``container-xl``, ``row``, ``col-md-8``,
+   ``py-6``, ``text-center``, ``img-fluid``), text (``display-2``, ``h2``,
+   ``lead``), color (``bg-primary-500``, ``bg-light-200``, ``text-white``,
+   ``text-primary-500``) and buttons (``btn btn-brand``,
+   ``btn btn-inverse-brand``, ``rounded-pill``).
+2. **``style`` attributes or a ``<style>`` tag** in the same HTML, for what the
+   classes do not cover. For colors, prefer the tokens
+   (``var(--pgn-color-primary-500)``) over fixed values, so a palette change
+   also reaches these sections.
+3. **A CSS file** registered as ``PARAGON_THEME_URLS.core.urls.brandOverride``
+   (see `Fonts`_). It loads on every MFE, so scope
+   every rule to ``.cobalt-home-courses-top`` or ``.cobalt-home-courses-bottom``.
+   ``brandOverride`` takes one URL: if the tenant already uses it for its
+   varsify file, add these rules to that same file.
+
+Example of a top section with Paragon classes only:
+
+.. code-block:: json
+
+   {
+     "MFE_CONFIG": {
+       "COBALT_HOME_COURSES_TOP_HTML": "<section class=\"bg-primary-500 text-white py-6\"><div class=\"container-xl\"><div class=\"row align-items-center\"><div class=\"col-md-8\"><h2 class=\"text-white\">Start learning with the Fundamentals!</h2><p class=\"lead\">A short introduction to the key concepts.</p><a class=\"btn btn-inverse-brand rounded-pill\" href=\"/courses\">Get started</a></div><div class=\"col-md-4\"><img class=\"img-fluid\" src=\"https://example.com/image.jpg\" alt=\"\"></div></div></div></section>",
+       "COBALT_HOME_COURSES_BOTTOM_HTML": "<section class=\"py-6 text-center\"><div class=\"container-xl\"><h2 class=\"text-primary-500\">Our partners</h2><img class=\"img-fluid\" src=\"https://example.com/logos.png\" alt=\"Partner logos\"></div></section>"
+     }
+   }
+
+Moving a bragi home page:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - bragi (legacy home)
+     - Cobalt (catalog home)
+   * - ``home_intro_html``
+     - The home banner (``COBALT_HOME_BANNER_*``)
+   * - ``home_features_html`` + ``home_text_html``
+     - ``COBALT_HOME_COURSES_TOP_HTML``
+   * - ``home_text_bottom_html``
+     - ``COBALT_HOME_COURSES_BOTTOM_HTML``
+   * - ``HOMEPAGE_COURSE_MAX``
+     - ``MFE_CONFIG.HOMEPAGE_COURSE_MAX`` (catalog setting)
+
 MFE Header
 ----------
 

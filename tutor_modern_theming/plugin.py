@@ -244,7 +244,8 @@ hooks.Filters.ENV_PATCHES.add_item(
 # MFE HOME BANNER (catalog)
 ########################################
 #
-# Custom home banner for the catalog MFE, delivered the same way as the footer
+# Custom home banner for the catalog MFE, plus tenant HTML around the home
+# courses list (see below). Delivered the same way as the footer
 # (Option B). Everything is driven by MFE_CONFIG via getConfig() — background
 # image, title and subtitle — because varsify cannot emit the catalog-specific
 # CSS vars (e.g. --catalog-home-page-banner-background-image). The component
@@ -277,18 +278,54 @@ hooks.Filters.ENV_PATCHES.add_item(
         + MODERN_THEMING_REPO
         + "#{{ MODERN_THEMING_GIT_REF }} /tmp/tutor-modern-theming-banner\n"
         + "RUN cp -r /tmp/tutor-modern-theming-banner/frontend/cobalt-home-banner "
-        + "src/cobalt-home-banner",
+        + "src/cobalt-home-banner \\\n"
+        + "    && cp -r /tmp/tutor-modern-theming-banner/frontend/cobalt-home-html "
+        + "src/cobalt-home-html\n"
+        + _platform_copy("/tmp/tutor-modern-theming-banner"),
     )
 )
-# 2. Definition: bring CobaltHomeBanner into env.config.jsx scope for catalog.
+# 2. Definition: bring CobaltHomeBanner and the courses list HTML sections into
+#    env.config.jsx scope for catalog.
 hooks.Filters.ENV_PATCHES.add_item(
     (
         f"mfe-env-config-runtime-definitions-{BANNER_MFE}",
-        "const CobaltHomeBanner = require('./src/cobalt-home-banner').default;",
+        "const CobaltHomeBanner = require('./src/cobalt-home-banner').default;\n"
+        "const { CobaltHomeCoursesTop, CobaltHomeCoursesBottom } = "
+        "require('./src/cobalt-home-html');",
     )
 )
 # 3. Wiring: register the home banner slot for catalog.
 PLUGIN_SLOTS.add_item((BANNER_MFE, BANNER_SLOT_ID, BANNER_SLOT_CONFIG))
+
+# Tenant HTML above and below the home courses list (bragi's home_features_html
+# and home_text_bottom_html). The list is the slot's default content, at
+# priority 50. Each section renders nothing while its MFE_CONFIG key is empty:
+#   COBALT_HOME_COURSES_TOP_HTML, COBALT_HOME_COURSES_BOTTOM_HTML
+# NON_BROWSABLE_COURSES hides only the list; these sections still render.
+COURSES_LIST_SLOT_ID = "org.openedx.frontend.catalog.home_page.courses_list"
+
+COURSES_LIST_SLOT_CONFIG = """
+{
+    op: PLUGIN_OPERATIONS.Insert,
+    widget: {
+        id: 'cobalt_home_courses_top',
+        type: DIRECT_PLUGIN,
+        priority: 10,
+        RenderWidget: CobaltHomeCoursesTop,
+    },
+},
+{
+    op: PLUGIN_OPERATIONS.Insert,
+    widget: {
+        id: 'cobalt_home_courses_bottom',
+        type: DIRECT_PLUGIN,
+        priority: 90,
+        RenderWidget: CobaltHomeCoursesBottom,
+    },
+},
+"""
+
+PLUGIN_SLOTS.add_item((BANNER_MFE, COURSES_LIST_SLOT_ID, COURSES_LIST_SLOT_CONFIG))
 
 # Enable the custom banner by default. Tenants can set
 # MFE_CONFIG["ENABLE_COBALT_HOME_BANNER"] = False to fall back to the default
