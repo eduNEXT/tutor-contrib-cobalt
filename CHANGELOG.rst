@@ -13,6 +13,21 @@ the image builds use the installed commit. If you override
 ``COBALT_GIT_REF``, point it to the same version. Releases up to 0.5.0 use the
 previous package and setting names.
 
+0.7.0 (unreleased)
+------------------
+
+Added
+~~~~~
+
+- Custom HTML above and below the course cards of the catalog home page,
+  like bragi's ``home_features_html`` and ``home_text_bottom_html``: new
+  ``MFE_CONFIG`` keys ``COBALT_HOME_COURSES_TOP_HTML`` and
+  ``COBALT_HOME_COURSES_BOTTOM_HTML``, inserted in the catalog
+  ``home_page.courses_list`` slot. Nothing renders while they are empty. The
+  README explains how to style the HTML (Paragon classes, ``style`` or a scoped
+  ``brandOverride`` CSS) and how to hide the course cards with
+  ``NON_BROWSABLE_COURSES``.
+
 0.6.0 (2026-12-01)
 ------------------
 
