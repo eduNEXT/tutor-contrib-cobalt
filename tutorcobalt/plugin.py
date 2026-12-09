@@ -44,8 +44,8 @@ hooks.Filters.ENV_TEMPLATE_ROOTS.add_items(
 # Rendered to $(tutor config printroot)/env/plugins/cobalt/<target>
 hooks.Filters.ENV_TEMPLATE_TARGETS.add_items(
     [
-        ("tutor-contrib-cobalt/build", "plugins"),
-        ("tutor-contrib-cobalt/apps", "plugins"),
+        ("cobalt/build", "plugins"),
+        ("cobalt/apps", "plugins"),
     ],
 )
 
