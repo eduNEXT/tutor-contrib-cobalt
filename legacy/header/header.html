@@ -1,5 +1,5 @@
 ## mako
-## Cobalt theme (tutor-modern-theming) — legacy (Django/Mako) desktop header.
+## Cobalt theme (tutor-contrib-cobalt) — legacy (Django/Mako) desktop header.
 ##
 ## Second renderer of the SAME header as the React MFE header
 ## (frontend/cobalt-header/): same MFE_CONFIG keys, same defaults, same markup
@@ -68,7 +68,7 @@ mfe_config = configuration_helpers.get_value(
 
 # Same default as the React header: off unless explicitly enabled. When off,
 # delegate to the header this one replaced (see the else branch at the end).
-enabled = bool(mfe_config.get('ENABLE_COBALT_HEADER', False))
+enabled = bool(mfe_config.get('COBALT_ENABLE_HEADER', False))
 
 lms_base_url = mfe_config.get('LMS_BASE_URL') or getattr(settings, 'LMS_ROOT_URL', '')
 

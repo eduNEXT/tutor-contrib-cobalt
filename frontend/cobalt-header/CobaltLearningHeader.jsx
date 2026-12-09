@@ -22,7 +22,7 @@ const CobaltLearningHeader = (props) => {
   const cfg = getCobaltConfig();
 
   // Runtime kill-switch, same as CobaltDesktopHeader.
-  if (!cfg?.ENABLE_COBALT_HEADER) {
+  if (!cfg?.COBALT_ENABLE_HEADER) {
     return <DefaultLearningHeader {...props} />;
   }
 

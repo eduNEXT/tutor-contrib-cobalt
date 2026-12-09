@@ -20,7 +20,7 @@ import CobaltFooterContent, {
 //
 // Each operation REPLACEs the shell's desktop layout widget (relatedId) with
 // ours (id). frontend-base drops an operation whose condition is not met
-// before applying any, so with ENABLE_COBALT_* off (tenant MFE_CONFIG, read on
+// before applying any, so with COBALT_ENABLE_* off (tenant MFE_CONFIG, read on
 // every render) the shell's own APPEND stays and its default header/footer
 // renders. Nothing from Open edX has to be imported as a fallback.
 const isEnabled = (key) => !!getCobaltConfig()[key];
@@ -96,7 +96,7 @@ export const cobaltApp = {
       op: WidgetOperationTypes.REPLACE,
       component: desktopOnly(CobaltDesktopHeaderContent),
       condition: {
-        callback: () => isEnabled("ENABLE_COBALT_HEADER") && !isCoursePage(),
+        callback: () => isEnabled("COBALT_ENABLE_HEADER") && !isCoursePage(),
       },
     },
     {
@@ -106,7 +106,7 @@ export const cobaltApp = {
       op: WidgetOperationTypes.REPLACE,
       component: desktopOnly(CobaltSiteCourseHeader),
       condition: {
-        callback: () => isEnabled("ENABLE_COBALT_HEADER") && isCoursePage(),
+        callback: () => isEnabled("COBALT_ENABLE_HEADER") && isCoursePage(),
       },
     },
     {
@@ -119,7 +119,7 @@ export const cobaltApp = {
       // the MFEs and legacy pages; CobaltFooterContent renders it.
       condition: {
         callback: () =>
-          isEnabled("ENABLE_COBALT_FOOTER") ||
+          isEnabled("COBALT_ENABLE_FOOTER") ||
           !!getFooterOverride(getCobaltConfig()),
       },
     },
