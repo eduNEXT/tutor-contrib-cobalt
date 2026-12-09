@@ -57,3 +57,8 @@ No se leen los nombres anteriores como respaldo.
 - Las versiones hasta la 0.5.0 conservan los nombres anteriores.
 - Los ADR anteriores conservan los nombres de su momento. Para los nombres que
   cambian aquí, este ADR es la referencia.
+- El `MFE_CONFIG` de un tenant reemplaza al de los settings de Tutor, así que
+  los valores por defecto del plugin no llegan a él. Hay que renombrar todas las
+  flags anteriores en cada tenant, también las que están en `true`; un tenant
+  que conserve `ENABLE_COBALT_*: true` pierde el componente de Cobalt hasta que
+  se renombre.

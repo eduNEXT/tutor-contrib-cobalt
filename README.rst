@@ -702,9 +702,12 @@ Upgrading to the ``COBALT_`` prefix
 -----------------------------------
 
 The on/off flags now start with ``COBALT_``. The previous names are not read.
-Rename them in Tutor patches and in eox-tenant tenants. The plugin turns the
-three flags on by default, so a site that only sets an old flag to ``false``
-gets the Cobalt component turned on again.
+Rename them in Tutor patches and in every eox-tenant tenant, including the ones
+set to ``true``. The plugin turns the three flags on by default in the Tutor
+settings ``MFE_CONFIG``, but a tenant's ``MFE_CONFIG`` replaces that one, so the
+defaults do not reach it. A tenant that keeps an old flag set to ``true`` loses
+the Cobalt component until it is renamed. In the settings ``MFE_CONFIG``, a
+component disabled only through an old flag turns back on.
 
 .. list-table::
    :header-rows: 1

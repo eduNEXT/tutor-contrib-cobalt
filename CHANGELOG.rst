@@ -39,6 +39,10 @@ Upgrade notes
 - Disable ``tutor-modern-theming`` before uninstalling it. Then install
   ``tutor-contrib-cobalt``, enable ``cobalt``, remove old settings, save the
   configuration, rebuild the ``mfe`` and ``openedx`` images and redeploy.
+- A tenant's ``MFE_CONFIG`` replaces the one in the Tutor settings, so the
+  plugin defaults do not reach it. Rename every old flag there, including the
+  ones set to ``true``; a tenant that keeps ``ENABLE_COBALT_*: true`` loses the
+  Cobalt component until it is renamed.
 
 0.5.0 (2026-11-30)
 ------------------
