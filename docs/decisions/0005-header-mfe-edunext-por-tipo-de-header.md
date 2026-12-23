@@ -3,7 +3,8 @@
 ## Estado
 
 Aceptado, 2026-09-25. Cubre el header estándar de escritorio; los demás tipos
-de header quedan para decisiones posteriores.
+de header quedan para decisiones posteriores. Ampliado el 2026-12-04 al header
+estándar móvil (ver "Actualización: header móvil").
 
 ## Contexto
 
@@ -66,13 +67,36 @@ Quedan fuera de esta decisión, para ADR posteriores:
   desde la carpeta `dist` de `frontend-component-header`, porque la librería no
   lo exporta en su índice. Si una versión futura cambia esa ruta, el import
   debe ajustarse.
-- En `authoring` y en móvil el header sigue siendo el de Open edX, hasta que se
-  tomen las decisiones pendientes. `learning` (con `CobaltLearningHeader`, en el
+- En `authoring` el header sigue siendo el de Open edX, hasta que se tome la
+  decisión pendiente. Móvil: ver "Actualización: header móvil". `learning` (con `CobaltLearningHeader`, en el
   slot `header_learning.v1` del propio MFE) y las páginas legacy (con
   `legacy/header/header.html`, igual que el footer de la decisión 0004) ya usan
   el header Cobalt.
 - El componente se descarga en una carpeta temporal propia durante el build
   para no colisionar con la del footer en los MFE que reciben ambos.
+
+## Actualización: header móvil
+
+2026-12-04. En pantallas de 768px o menos se muestra el mismo header de Cobalt
+que en escritorio, en todas las superficies, en lugar del header móvil de Open
+edX:
+
+- MFE con header estándar: el mismo wrapper (`CobaltDesktopHeader`) se registra
+  también en `header_mobile.v1`. Con el header apagado se muestra el header
+  móvil de Open edX que entrega el slot.
+- `learning` y las páginas legacy ya mostraban el header de Cobalt en móvil; se
+  completa con el mismo menú.
+- Site de frontend-base: `cobaltApp` reemplaza también el layout móvil del
+  shell, con las mismas condiciones que el de escritorio.
+
+El menú principal pasa a un botón de menú a la izquierda del logo que lo abre
+debajo de la barra. Las páginas de curso, incluido el instructor dashboard,
+mantienen el header del curso (sin menú principal), igual que en escritorio.
+Por debajo de 576px se oculta el botón de registro para que la barra quepa; la
+página de inicio de sesión enlaza al registro.
+
+Se descartó un componente móvil propio: duplicaría el header y rompería la
+regla de un solo componente para todas las superficies.
 
 ## Alternativas consideradas
 

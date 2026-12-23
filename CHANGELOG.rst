@@ -27,6 +27,14 @@ Added
   README explains how to style the HTML (Paragon classes, ``style`` or a scoped
   ``brandOverride`` CSS) and how to hide the course cards with
   ``NON_BROWSABLE_COURSES``.
+- Cobalt header on small screens (768px and below) in every renderer: the
+  MFEs' ``header_mobile.v1``, the frontend-base site's mobile layout, the
+  learning MFE and the legacy pages show the same Cobalt header as on desktop
+  instead of the Open edX mobile header. The main menu moves behind a menu
+  button that opens it below the bar. Course pages, the instructor dashboard
+  included, keep the course header. Desktop does not change. With
+  ``COBALT_ENABLE_HEADER`` off the Open edX mobile header renders. No
+  configuration changes; rebuild the ``mfe`` and ``openedx`` images.
 
 0.6.0 (2026-12-01)
 ------------------

@@ -1,6 +1,6 @@
 import CobaltDesktopHeader from "./CobaltDesktopHeader";
 import CobaltLearningHeader from "./CobaltLearningHeader";
 
-// CobaltMobileHeader / studio headers are added in follow-ups.
+// CobaltDesktopHeader also fills the mobile slot. Studio header: follow-up.
 export { CobaltDesktopHeader, CobaltLearningHeader };
 export default CobaltDesktopHeader;
